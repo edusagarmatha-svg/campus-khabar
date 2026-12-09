@@ -52,7 +52,12 @@ export default function PublicLayout() {
       <header className="site-header">
         <div className="container site-header-inner">
           <Link to="/" className="site-logo">
-            {SITE_NAME}
+            <img
+              src="/campus-khabar-logo.webp"
+              alt={SITE_NAME}
+              width="1507"
+              height="347"
+            />
           </Link>
           <button
             type="button"
@@ -119,7 +124,14 @@ export default function PublicLayout() {
       <footer className="site-footer">
         <div className="container">
           <div className="footer-inner">
-            <span className="footer-brand">Campus Kabar</span>
+            <img
+              className="footer-logo"
+              src="/campus-khabar-logo.webp"
+              alt={SITE_NAME}
+              width="1507"
+              height="347"
+              loading="lazy"
+            />
             <span className="footer-meta">
               © {new Date().getFullYear()} Campus Kabar. All rights reserved.
             </span>
