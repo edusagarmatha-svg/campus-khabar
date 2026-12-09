@@ -34,7 +34,7 @@
 
 .site-logo img {
   display: block;
-  height: 44px;
+  height: 64px;
   width: auto;
   max-width: 100%;
 }
@@ -798,7 +798,7 @@
     align-items: center;
   }
   .site-logo img {
-    height: 34px;
+    height: 40px;
   }
   .site-menu-toggle {
     display: inline-flex;
