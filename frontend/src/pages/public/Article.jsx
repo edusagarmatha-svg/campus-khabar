@@ -89,7 +89,7 @@ export default function Article() {
       name: SITE_NAME,
       logo: {
         '@type': 'ImageObject',
-        url: absoluteUrl('/favicon.svg'),
+        url: absoluteUrl('/icon-512.png'),
       },
     },
   };
