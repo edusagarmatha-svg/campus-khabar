@@ -118,7 +118,7 @@
 }
 
 .footer-logo {
-  height: 30px;
+  height: 48px;
   width: auto;
   /* The artwork sits on a white background; multiply blends it into the
      tinted footer instead of showing a white box. */
@@ -798,6 +798,9 @@
     align-items: center;
   }
   .site-logo img {
+    height: 40px;
+  }
+  .footer-logo {
     height: 40px;
   }
   .site-menu-toggle {
