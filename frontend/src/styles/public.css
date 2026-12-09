@@ -25,17 +25,23 @@
 }
 
 .site-logo {
-  font-family: var(--font-serif);
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--color-text);
-  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  max-width: 100%;
   text-decoration: none;
 }
 
+.site-logo img {
+  display: block;
+  height: 44px;
+  width: auto;
+  max-width: 100%;
+}
+
 .site-logo:hover {
-  color: var(--color-accent);
   text-decoration: none;
+  opacity: 0.88;
 }
 
 .site-nav {
@@ -111,10 +117,12 @@
   color: var(--color-text-secondary);
 }
 
-.footer-brand {
-  font-family: var(--font-serif);
-  color: var(--color-text);
-  font-weight: 600;
+.footer-logo {
+  height: 30px;
+  width: auto;
+  /* The artwork sits on a white background; multiply blends it into the
+     tinted footer instead of showing a white box. */
+  mix-blend-mode: multiply;
 }
 
 /* Kicker */
@@ -788,6 +796,9 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
+  }
+  .site-logo img {
+    height: 34px;
   }
   .site-menu-toggle {
     display: inline-flex;
