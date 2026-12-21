@@ -8,7 +8,16 @@ import {
 } from '../editorial';
 import useReveal from '../../../hooks/useReveal';
 
-export default function DefaultCategory({ category, posts, page, totalPages, onPageChange, slug }) {
+export default function DefaultCategory({
+  category,
+  posts,
+  page,
+  totalPages,
+  onPageChange,
+  slug,
+  isGuest = false,
+  previewGate = null,
+}) {
   const ref = useReveal(`default-${slug}-${posts.length}-${page}`);
 
   return (
@@ -55,7 +64,11 @@ export default function DefaultCategory({ category, posts, page, totalPages, onP
           </div>
         )}
 
-        <CategoryPagination page={page} totalPages={totalPages} onChange={onPageChange} />
+        {isGuest ? (
+          previewGate
+        ) : (
+          <CategoryPagination page={page} totalPages={totalPages} onChange={onPageChange} />
+        )}
       </div>
     </div>
   );

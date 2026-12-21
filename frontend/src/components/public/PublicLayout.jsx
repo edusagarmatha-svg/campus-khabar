@@ -83,11 +83,10 @@ export default function PublicLayout() {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, loading: authLoading, logout } = useAuth();
+  const { user, logout } = useAuth();
   const isStaff = user?.role === 'admin' || user?.role === 'editor';
 
   useEffect(() => {
-    if (!user) return undefined;
     let active = true;
     (async () => {
       try {
@@ -150,11 +149,10 @@ export default function PublicLayout() {
       ? location.pathname === '/'
       : location.pathname === path || location.pathname.startsWith(`${path}/`);
 
-  const tickerLabel = user && tickerPost
+  const tickerLabel = tickerPost
     ? tickerPost.title
     : 'Campus news, updates and information — all in one place';
   const tickerHref = tickerPost ? `/posts/${tickerPost.slug}` : '/search';
-  const gateFrom = `${location.pathname}${location.search}`;
 
   return (
     <div className="public-shell">
@@ -170,7 +168,7 @@ export default function PublicLayout() {
             {todayLabel()}
           </span>
 
-          {user && tickerPost ? (
+          {tickerPost ? (
             <div className="top-bar-ticker">
               <span className="top-bar-pill">Latest</span>
               <Link to={tickerHref} className="top-bar-ticker-link">
@@ -203,10 +201,15 @@ export default function PublicLayout() {
               </button>
             </>
           ) : (
-            <Link to="/login" className="top-bar-admin">
-              <LockIcon />
-              Admin Login
-            </Link>
+            <>
+              <Link to="/login" className="top-bar-admin">
+                <LockIcon />
+                Login
+              </Link>
+              <Link to="/signup" className="top-bar-signup">
+                Sign up
+              </Link>
+            </>
           )}
         </div>
       </div>
@@ -235,17 +238,16 @@ export default function PublicLayout() {
             <Link to="/" className={isActive('/') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
               Home
             </Link>
-            {user &&
-              categories.slice(0, 6).map((c) => (
-                <Link
-                  key={c.id}
-                  to={`/category/${c.slug}`}
-                  className={isActive(`/category/${c.slug}`) ? 'active' : ''}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {c.name}
-                </Link>
-              ))}
+            {categories.slice(0, 6).map((c) => (
+              <Link
+                key={c.id}
+                to={`/category/${c.slug}`}
+                className={isActive(`/category/${c.slug}`) ? 'active' : ''}
+                onClick={() => setMenuOpen(false)}
+              >
+                {c.name}
+              </Link>
+            ))}
             <Link to="/programs" className={isActive('/programs') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
               Programs
             </Link>
@@ -278,35 +280,7 @@ export default function PublicLayout() {
       </header>
 
       <main id="main-content" className="site-main">
-        {authLoading ? (
-          <div className="container page-center member-gate-loading">
-            <p>Loading…</p>
-          </div>
-        ) : user ? (
-          <Outlet />
-        ) : (
-          <section className="member-gate" aria-labelledby="member-gate-heading">
-            <div className="container member-gate-inner">
-              <span className="member-gate-icon" aria-hidden="true">
-                <LockIcon />
-              </span>
-              <span className="cat-overline">Members only</span>
-              <h1 id="member-gate-heading">Login to read Campus Kabar</h1>
-              <p>
-                News, articles, notices, announcements and programmes are for
-                signed-in members. Create a free account or login to continue.
-              </p>
-              <div className="member-gate-actions">
-                <Link to="/login" state={{ from: gateFrom }} className="cat-btn cat-btn--red">
-                  Login
-                </Link>
-                <Link to="/signup" state={{ from: gateFrom }} className="cat-btn cat-btn--ink">
-                  Create account
-                </Link>
-              </div>
-            </div>
-          </section>
-        )}
+        <Outlet />
       </main>
 
       <footer className="site-footer">
@@ -332,12 +306,11 @@ export default function PublicLayout() {
 
             <div className="footer-col">
               <h3>Explore</h3>
-              {user &&
-                categories.map((c) => (
-                  <Link key={c.id} to={`/category/${c.slug}`}>
-                    {c.name}
-                  </Link>
-                ))}
+              {categories.map((c) => (
+                <Link key={c.id} to={`/category/${c.slug}`}>
+                  {c.name}
+                </Link>
+              ))}
               <Link to="/programs">Programs &amp; Syllabi</Link>
             </div>
 
@@ -354,7 +327,10 @@ export default function PublicLayout() {
                   </button>
                 </>
               ) : (
-                <Link to="/login">Staff login</Link>
+                <>
+                  <Link to="/signup">Create account</Link>
+                  <Link to="/login">Admin login</Link>
+                </>
               )}
             </div>
           </div>

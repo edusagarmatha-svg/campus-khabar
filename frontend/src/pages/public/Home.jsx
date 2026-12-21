@@ -122,6 +122,7 @@ export default function Home() {
   const [featured, setFeatured] = useState([]);
   const [categories, setCategories] = useState([]);
   const [programs, setPrograms] = useState([]);
+  const [programInfo, setProgramInfo] = useState({ total: 0, syllabusTotal: 0, preview: false });
   const [loading, setLoading] = useState(true);
   const rootRef = useRef(null);
 
@@ -129,11 +130,11 @@ export default function Home() {
     let active = true;
     (async () => {
       try {
-        const [latestRes, featuredRes, cats, programList] = await Promise.all([
+        const [latestRes, featuredRes, cats, programData] = await Promise.all([
           listPublicPosts({ limit: 50 }),
           listPublicPosts({ featured: 'true', limit: 4, sort: 'featured' }).catch(() => ({ data: [] })),
           listCategories().catch(() => []),
-          listPublicPrograms().catch(() => []),
+          listPublicPrograms().catch(() => null),
         ]);
         if (!active) return;
         setPosts(latestRes?.data || []);
@@ -143,7 +144,15 @@ export default function Home() {
             .filter((c) => c.is_active !== false)
             .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
         );
-        setPrograms(Array.isArray(programList) ? programList : []);
+        const programList = Array.isArray(programData?.programs) ? programData.programs : [];
+        setPrograms(programList);
+        setProgramInfo({
+          total: Number.isFinite(programData?.total) ? programData.total : programList.length,
+          syllabusTotal: Number.isFinite(programData?.syllabusTotal)
+            ? programData.syllabusTotal
+            : 0,
+          preview: Boolean(programData?.preview),
+        });
       } catch (e) {
         console.error(e);
       } finally {
@@ -263,7 +272,9 @@ export default function Home() {
     [programs],
   );
   const stripPrograms = sortedPrograms.slice(0, 4);
-  const totalSyllabi = programs.reduce((sum, p) => sum + (p.syllabus_count || 0), 0);
+  const programTotal = programInfo.total || programs.length;
+  const totalSyllabi =
+    programInfo.syllabusTotal || programs.reduce((sum, p) => sum + (p.syllabus_count || 0), 0);
   const levelSummary = useMemo(() => {
     const counts = new Map();
     programs.forEach((p) => {
@@ -379,11 +390,16 @@ export default function Home() {
       {latestLead && (
         <section className="home-section home-latest" aria-labelledby="latest-heading">
           <div className="container">
-            <div data-reveal>
-              <span className="home-eyebrow">Top stories</span>
-              <h2 id="latest-heading" className="home-title home-title--spaced">
-                Latest Stories
-              </h2>
+            <div className="home-latest-head" data-reveal>
+              <div>
+                <span className="home-eyebrow">Top stories</span>
+                <h2 id="latest-heading" className="home-title home-title--spaced">
+                  Latest Stories
+                </h2>
+              </div>
+              <Link to="/category/news" className="home-readmore">
+                Show more <ArrowRight />
+              </Link>
             </div>
 
             <div className="home-latest-grid">
@@ -610,7 +626,7 @@ export default function Home() {
                 <span>Published stories</span>
               </div>
               <div>
-                <strong>{programs.length}</strong>
+                <strong>{programTotal}</strong>
                 <span>Programs</span>
               </div>
             </div>
@@ -638,7 +654,7 @@ export default function Home() {
               <div>
                 <strong>Campus Kabar</strong>
                 <span>
-                  {programs.length} programs · {totalSyllabi} syllabus PDFs
+                  {programTotal} programs · {totalSyllabi} syllabus PDFs
                 </span>
               </div>
             </div>
@@ -665,7 +681,7 @@ export default function Home() {
               </p>
               <div className="home-programs-stats">
                 <div>
-                  <strong>{programs.length}</strong>
+                  <strong>{programTotal}</strong>
                   <span>Programs</span>
                 </div>
                 <div>

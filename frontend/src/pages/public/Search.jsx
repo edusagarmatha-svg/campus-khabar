@@ -5,6 +5,8 @@ import { absoluteUrl } from '../../config/site';
 import { listPublicPosts, getPublicPostFacets } from '../../api/posts';
 import { listCategories } from '../../api/categories';
 import LocationFilter from '../../components/public/category/LocationFilter';
+import PreviewGate from '../../components/public/PreviewGate';
+import { useAuth } from '../../auth/AuthContext';
 import {
   ArrowRight,
   Breadcrumbs,
@@ -46,6 +48,8 @@ function SearchIcon() {
 }
 
 export default function Search() {
+  const { user } = useAuth();
+  const isGuest = !user;
   const [searchParams, setSearchParams] = useSearchParams();
   const q = (searchParams.get('q') || '').trim();
   const section = searchParams.get('section') || 'all';
@@ -416,12 +420,18 @@ export default function Search() {
                   })}
                 </ol>
 
-                <CategoryPagination
-                  page={page}
-                  totalPages={totalPages}
-                  onChange={changePage}
-                  className="cat-search-pagination"
-                />
+                {isGuest ? (
+                  total > posts.length ? (
+                    <PreviewGate shown={posts.length} total={total} noun="results" />
+                  ) : null
+                ) : (
+                  <CategoryPagination
+                    page={page}
+                    totalPages={totalPages}
+                    onChange={changePage}
+                    className="cat-search-pagination"
+                  />
+                )}
               </>
             )}
           </>

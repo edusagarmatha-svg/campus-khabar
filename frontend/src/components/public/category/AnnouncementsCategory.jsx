@@ -27,6 +27,8 @@ export default function AnnouncementsCategory({
   onPageChange,
   locationBar,
   locationActive = false,
+  isGuest = false,
+  previewGate = null,
   revealKey,
 }) {
   const ref = useReveal(`announcements-${revealKey || `${posts.length}-${page}`}`);
@@ -242,12 +244,16 @@ export default function AnnouncementsCategory({
           </>
         )}
 
-        <CategoryPagination
-          page={page}
-          totalPages={totalPages}
-          onChange={onPageChange}
-          className="cat-pagination--ann"
-        />
+        {isGuest ? (
+          previewGate
+        ) : (
+          <CategoryPagination
+            page={page}
+            totalPages={totalPages}
+            onChange={onPageChange}
+            className="cat-pagination--ann"
+          />
+        )}
       </div>
     </div>
   );

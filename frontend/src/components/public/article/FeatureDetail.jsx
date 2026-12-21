@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import TipTapRenderer from '../TipTapRenderer';
+import PreviewGate from '../PreviewGate';
 import {
   ArrowRight,
   AttachmentsSection,
@@ -59,6 +60,14 @@ export default function FeatureDetail({ post, category, related }) {
       <div className="container detail-feature-body" data-reveal>
         <TipTapRenderer content={post.content} />
         <AttachmentsSection attachments={post.attachments} />
+        {post.is_preview && (
+          <PreviewGate
+            compact
+            title="Show more — this is a preview"
+            copy="Login or create a free account to read the full essay and open attachments."
+            loginLabel="Login to read more"
+          />
+        )}
         <div className="detail-feature-end">
           <span className="detail-feature-end-mark" aria-hidden="true">
             <span />

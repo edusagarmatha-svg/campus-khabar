@@ -1,5 +1,6 @@
 const crypto = require('node:crypto');
 const bcrypt = require('bcrypt');
+const { OAuth2Client } = require('google-auth-library');
 
 const db = require('../db/knex');
 const env = require('../config/env');
@@ -63,7 +64,9 @@ async function verifyCredentials(email, password) {
 
   // Keep the failure mode identical for unknown email, wrong password, and
   // inactive account so login responses cannot be used to enumerate users.
-  if (!user || !user.is_active) {
+  // Accounts created through Google have no local password and cannot use
+  // the email + password form.
+  if (!user || !user.is_active || !user.password_hash) {
     throw httpError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
   }
 
@@ -123,6 +126,85 @@ async function registerReader(input = {}) {
   }
 
   return toPublicUser(await db('users').where({ id }).first());
+}
+
+const googleClient = new OAuth2Client();
+
+async function loginWithGoogle(credential) {
+  const clientId = env.google && env.google.clientId;
+  if (!clientId) {
+    throw httpError(503, 'GOOGLE_NOT_CONFIGURED', 'Google sign-in is not set up yet');
+  }
+  if (typeof credential !== 'string' || credential.trim() === '') {
+    throw httpError(400, 'GOOGLE_TOKEN_REQUIRED', 'Google credential is required');
+  }
+
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: clientId,
+    });
+    payload = ticket.getPayload();
+  } catch {
+    throw httpError(401, 'GOOGLE_TOKEN_INVALID', 'Google sign-in failed. Try again.');
+  }
+
+  const googleId = String(payload?.sub || '').trim();
+  const email = normalizeEmail(payload?.email || '');
+  if (!googleId || !email || payload.email_verified !== true) {
+    throw httpError(401, 'GOOGLE_EMAIL_UNVERIFIED', 'Google account email is not verified');
+  }
+
+  let user = await db('users').where({ google_id: googleId }).first();
+
+  if (!user) {
+    const byEmail = await findUserByEmail(email);
+    if (byEmail) {
+      if (!byEmail.is_active) {
+        throw httpError(403, 'USER_INACTIVE', 'User account is inactive');
+      }
+      if (byEmail.google_id && byEmail.google_id !== googleId) {
+        throw httpError(
+          409,
+          'GOOGLE_ACCOUNT_CONFLICT',
+          'This email is linked to another Google account',
+        );
+      }
+      if (!byEmail.google_id) {
+        await db('users').where({ id: byEmail.id }).update({ google_id: googleId });
+      }
+      user = await db('users').where({ id: byEmail.id }).first();
+    } else {
+      const displayName = String(payload.name || email.split('@')[0] || 'Reader')
+        .trim()
+        .slice(0, READER_NAME_MAX) || 'Reader';
+      try {
+        const [id] = await db('users').insert({
+          name: displayName,
+          email,
+          password_hash: null,
+          google_id: googleId,
+          role: 'reader',
+          is_active: true,
+        });
+        user = await db('users').where({ id }).first();
+      } catch (error) {
+        if (error && (error.code === 'ER_DUP_ENTRY' || error.errno === 1062)) {
+          user =
+            (await db('users').where({ google_id: googleId }).first()) ||
+            (await findUserByEmail(email));
+          if (!user) throw error;
+        } else {
+          throw error;
+        }
+      }
+    }
+  } else if (!user.is_active) {
+    throw httpError(403, 'USER_INACTIVE', 'User account is inactive');
+  }
+
+  return toPublicUser(user);
 }
 
 async function createSession(user) {
@@ -316,6 +398,7 @@ module.exports = {
   getUserById,
   verifyCredentials,
   registerReader,
+  loginWithGoogle,
   createSession,
   rotateRefreshToken,
   revokeSession,

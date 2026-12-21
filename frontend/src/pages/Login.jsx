@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import PasswordInput from '../components/forms/PasswordInput';
+import GoogleAuthButton from '../components/auth/GoogleAuthButton';
 
 function isStaff(user) {
   return user?.role === 'admin' || user?.role === 'editor';
@@ -25,7 +26,7 @@ function destinationFor(user, requested) {
 }
 
 export default function Login() {
-  const { login, user, loading } = useAuth();
+  const { login, googleLogin, user, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState('');
@@ -48,6 +49,19 @@ export default function Login() {
       navigate(destinationFor(logged, from), { replace: true });
     } catch (err) {
       setError(err.message || 'Login failed');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogle(credential) {
+    setError('');
+    setSubmitting(true);
+    try {
+      const logged = await googleLogin(credential);
+      navigate(destinationFor(logged, from), { replace: true });
+    } catch (err) {
+      setError(err.message || 'Google sign-in failed');
     } finally {
       setSubmitting(false);
     }
@@ -89,6 +103,7 @@ export default function Login() {
         <button type="submit" className="button" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
+        <GoogleAuthButton onCredential={handleGoogle} text="continue_with" />
         <p className="auth-alt">
           New to Campus Kabar?{' '}
           <Link to="/signup" state={location.state}>

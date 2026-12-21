@@ -37,6 +37,8 @@ export default function NoticesCategory({
   onPageChange,
   locationBar,
   locationActive = false,
+  isGuest = false,
+  previewGate = null,
   revealKey,
 }) {
   const ref = useReveal(`notices-${revealKey || `${posts.length}-${page}`}`);
@@ -212,12 +214,16 @@ export default function NoticesCategory({
           </aside>
         </div>
 
-        <CategoryPagination
-          page={page}
-          totalPages={totalPages}
-          onChange={onPageChange}
-          className="cat-pagination--notices"
-        />
+        {isGuest ? (
+          previewGate
+        ) : (
+          <CategoryPagination
+            page={page}
+            totalPages={totalPages}
+            onChange={onPageChange}
+            className="cat-pagination--notices"
+          />
+        )}
       </div>
     </div>
   );

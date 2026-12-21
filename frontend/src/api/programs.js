@@ -2,7 +2,21 @@ import { apiJson } from './client';
 
 export async function listPublicPrograms() {
   const data = await apiJson('/programs');
-  return data.data || [];
+  const programs = data.data || [];
+  const fallbackSyllabi = programs.reduce(
+    (sum, p) => sum + (Number(p.syllabus_count) || 0),
+    0,
+  );
+  return {
+    programs,
+    total: Number.isFinite(data.total) ? data.total : programs.length,
+    syllabusTotal: Number.isFinite(data.syllabus_total)
+      ? data.syllabus_total
+      : fallbackSyllabi,
+    preview: Boolean(data.preview?.limited),
+    locked: Boolean(data.preview?.locked),
+    previewLimit: data.preview?.limit || programs.length,
+  };
 }
 
 export async function getPublicProgram(slug) {

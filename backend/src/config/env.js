@@ -419,6 +419,10 @@ const authRateLimitMax = isTest
 const rateLimitDisabled =
   !isProduction && process.env.RATE_LIMIT_DISABLED === 'true';
 
+// Optional Google sign-in. When empty the Google button is hidden and the
+// /auth/google endpoint refuses requests.
+const googleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+
 if (errors.length > 0) {
   throw new Error(
     `Invalid environment configuration:\n  - ${errors.join('\n  - ')}`,
@@ -457,6 +461,9 @@ module.exports = Object.freeze({
     loginMax: loginRateLimitMax,
     authMax: authRateLimitMax,
     disabled: rateLimitDisabled,
+  }),
+  google: Object.freeze({
+    clientId: googleClientId,
   }),
   storage: Object.freeze({
     root: storageRoot,

@@ -71,6 +71,21 @@ export function AuthProvider({ children }) {
     return data.user;
   }, [applySession]);
 
+  const googleLogin = useCallback(async (credential) => {
+    const res = await apiFetch('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ credential }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const err = new Error(data?.error?.message || 'Google sign-in failed');
+      err.status = res.status;
+      throw err;
+    }
+    applySession(data.accessToken, data.user);
+    return data.user;
+  }, [applySession]);
+
   const logout = useCallback(async () => {
     try {
       await apiFetch('/auth/logout', { method: 'POST' });
@@ -82,7 +97,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refresh: bootstrap }}>
+    <AuthContext.Provider value={{ user, loading, login, register, googleLogin, logout, refresh: bootstrap }}>
       {children}
     </AuthContext.Provider>
   );

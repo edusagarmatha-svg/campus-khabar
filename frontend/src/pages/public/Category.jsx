@@ -4,6 +4,8 @@ import Seo from '../../components/public/Seo';
 import { absoluteUrl } from '../../config/site';
 import { listPublicPosts, getPublicPostFacets } from '../../api/posts';
 import { listCategories } from '../../api/categories';
+import { useAuth } from '../../auth/AuthContext';
+import PreviewGate from '../../components/public/PreviewGate';
 import LocationFilter from '../../components/public/category/LocationFilter';
 import NewsCategory from '../../components/public/category/NewsCategory';
 import ArticlesCategory from '../../components/public/category/ArticlesCategory';
@@ -19,10 +21,18 @@ const VIEWS = {
 };
 
 const LOCATION_SLUGS = ['news', 'articles', 'notices', 'announcements'];
+const PREVIEW_NOUNS = {
+  news: 'stories',
+  articles: 'articles',
+  notices: 'notices',
+  announcements: 'announcements',
+};
 const LIMIT = 12;
 
 export default function Category() {
   const { slug } = useParams();
+  const { user } = useAuth();
+  const isGuest = !user;
   const [category, setCategory] = useState(null);
   const [posts, setPosts] = useState([]);
   const [pager, setPager] = useState({ slug, page: 1 });
@@ -132,6 +142,14 @@ export default function Category() {
   };
 
   const name = category?.name || slug;
+  const previewGate =
+    isGuest && total > posts.length ? (
+      <PreviewGate
+        shown={posts.length}
+        total={total}
+        noun={PREVIEW_NOUNS[slug] || 'posts'}
+      />
+    ) : null;
   const locationBar = showLocation ? (
     <LocationFilter
       districts={facets.districts}
@@ -175,6 +193,8 @@ export default function Category() {
           locationBar={locationBar}
           locationActive={locationActive}
           onClearLocation={clearLocation}
+          isGuest={isGuest}
+          previewGate={previewGate}
           revealKey={`${slug}|${page}|${district}|${place}|${posts.map((p) => p.id).join('_')}`}
         />
       )}

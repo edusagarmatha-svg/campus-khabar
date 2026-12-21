@@ -2,7 +2,7 @@ const express = require('express');
 const { z } = require('zod');
 
 const { validateBody, validateQuery } = require('../middleware/validate');
-const { authenticate, authorize } = require('../middleware/authenticate');
+const { authenticate, optionalAuthenticate, authorize } = require('../middleware/authenticate');
 const programController = require('../controllers/programController');
 
 const router = express.Router();
@@ -40,9 +40,9 @@ const listQuerySchema = z.object({
   all: z.enum(['true', 'false']).optional(),
 });
 
-// Public (requires a signed-in user)
-router.get('/', authenticate, programController.listPublic);
-router.get('/:slug', authenticate, programController.getPublicBySlug);
+// Public: guests get a short preview; signed-in readers get everything.
+router.get('/', optionalAuthenticate, programController.listPublic);
+router.get('/:slug', optionalAuthenticate, programController.getPublicBySlug);
 
 // Staff — declared before nothing conflicts because "/:slug" is a single
 // segment while the staff paths below are nested under manage/ and syllabi/.

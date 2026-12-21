@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import TipTapRenderer from '../TipTapRenderer';
+import PreviewGate from '../PreviewGate';
 import {
   ArrowRight,
   AttachmentsSection,
@@ -76,6 +77,14 @@ export default function NoticeDetail({ post, category, related }) {
           <div className="detail-notice-body">
             <TipTapRenderer content={post.content} />
             <AttachmentsSection attachments={post.attachments} />
+            {post.is_preview && (
+              <PreviewGate
+                compact
+                title="Show more — this is a preview"
+                copy="Login or create a free account to read the full notice and open attachments."
+                loginLabel="Login to read more"
+              />
+            )}
           </div>
 
           <footer className="detail-notice-foot">

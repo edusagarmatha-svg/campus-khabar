@@ -4,6 +4,7 @@ import Seo from '../../components/public/Seo';
 import { absoluteUrl } from '../../config/site';
 import { listPublicPrograms } from '../../api/programs';
 import { Breadcrumbs } from '../../components/public/editorial';
+import PreviewGate from '../../components/public/PreviewGate';
 import useReveal from '../../hooks/useReveal';
 
 const LEVEL_ORDER = ['Bachelor', 'Master', 'PGD', 'MPhil', 'PhD'];
@@ -46,6 +47,9 @@ function SearchIcon() {
 
 export default function Programs() {
   const [programs, setPrograms] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [syllabusTotal, setSyllabusTotal] = useState(0);
+  const [locked, setLocked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [level, setLevel] = useState('all');
@@ -57,8 +61,12 @@ export default function Programs() {
     let active = true;
     (async () => {
       try {
-        const list = await listPublicPrograms();
-        if (active) setPrograms(Array.isArray(list) ? list : []);
+        const info = await listPublicPrograms();
+        if (!active) return;
+        setPrograms(Array.isArray(info?.programs) ? info.programs : []);
+        setTotal(Number.isFinite(info?.total) ? info.total : 0);
+        setSyllabusTotal(Number.isFinite(info?.syllabusTotal) ? info.syllabusTotal : 0);
+        setLocked(Boolean(info?.locked));
       } catch (e) {
         if (active) setError(e.message || 'Could not load programs.');
       } finally {
@@ -97,8 +105,10 @@ export default function Programs() {
   }, [programs]);
 
   const totalSyllabi = useMemo(
-    () => programs.reduce((sum, p) => sum + (Number(p.syllabus_count) || 0), 0),
-    [programs],
+    () =>
+      syllabusTotal ||
+      programs.reduce((sum, p) => sum + (Number(p.syllabus_count) || 0), 0),
+    [programs, syllabusTotal],
   );
 
   const visible = useMemo(() => {
@@ -166,7 +176,7 @@ export default function Programs() {
           <dl className="cat-prog-stats">
             <div>
               <dt>Programmes</dt>
-              <dd>{programs.length}</dd>
+              <dd>{total || programs.length}</dd>
             </div>
             <div>
               <dt>Study levels</dt>
@@ -261,7 +271,7 @@ export default function Programs() {
 
             <div className="cat-prog-count">
               <span>
-                Showing <strong>{visible.length}</strong> of {programs.length} programmes
+                Showing <strong>{visible.length}</strong> of {total || programs.length} programmes
                 {level !== 'all' && <> at {level} level</>}
                 {faculty !== 'all' && <> in {faculty}</>}
                 {query.trim() && <> matching “{query.trim()}”</>}
@@ -344,6 +354,14 @@ export default function Programs() {
                   </tbody>
                 </table>
               </div>
+            )}
+
+            {locked && (
+              <PreviewGate
+                shown={programs.length}
+                total={total}
+                noun="programmes"
+              />
             )}
 
             <div className="cat-prog-foot" data-reveal>

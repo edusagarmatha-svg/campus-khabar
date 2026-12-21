@@ -1,4 +1,5 @@
 import TipTapRenderer from '../TipTapRenderer';
+import PreviewGate from '../PreviewGate';
 import {
   AttachmentsSection,
   Breadcrumbs,
@@ -78,6 +79,14 @@ export default function AnnouncementDetail({ post, category, related }) {
         <div className="container detail-ann-body" data-reveal>
           <TipTapRenderer content={post.content} />
           <AttachmentsSection attachments={post.attachments} />
+          {post.is_preview && (
+            <PreviewGate
+              compact
+              title="Show more — this is a preview"
+              copy="Login or create a free account to read the full announcement and open attachments."
+              loginLabel="Login to read more"
+            />
+          )}
         </div>
 
         <div className="detail-ann-share" data-reveal>

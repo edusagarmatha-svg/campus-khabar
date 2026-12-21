@@ -2,7 +2,7 @@ const express = require('express');
 const { z } = require('zod');
 
 const { validateBody, validateQuery } = require('../middleware/validate');
-const { authenticate, authorize } = require('../middleware/authenticate');
+const { authenticate, optionalAuthenticate, authorize } = require('../middleware/authenticate');
 const postController = require('../controllers/postController');
 
 const router = express.Router();
@@ -90,9 +90,9 @@ const queueQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).optional(),
 });
 
-// Public (requires a signed-in user)
-router.get('/facets', authenticate, validateQuery(publicQuerySchema), postController.publicFacets);
-router.get('/', authenticate, validateQuery(publicQuerySchema), postController.listPublic);
+// Public: guests get a short preview; signed-in readers get everything.
+router.get('/facets', optionalAuthenticate, validateQuery(publicQuerySchema), postController.publicFacets);
+router.get('/', optionalAuthenticate, validateQuery(publicQuerySchema), postController.listPublic);
 
 // Staff — declared before the public "/:slug" route so that "review-queue"
 // and "manage/..." are not swallowed by the slug matcher.
@@ -115,6 +115,6 @@ router.patch('/:id', authenticate, authorize('admin', 'editor'), validateBody(po
 router.delete('/:id', authenticate, authorize('admin', 'editor'), postController.remove);
 
 // Public detail (after the staff routes above)
-router.get('/:slug', authenticate, postController.getBySlug);
+router.get('/:slug', optionalAuthenticate, postController.getBySlug);
 
 module.exports = router;

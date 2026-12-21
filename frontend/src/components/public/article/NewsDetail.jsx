@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import TipTapRenderer from '../TipTapRenderer';
+import PreviewGate from '../PreviewGate';
 import {
   ArrowRight,
   AttachmentsSection,
@@ -73,6 +74,14 @@ export default function NewsDetail({ post, category, related }) {
         <div className="detail-news-story" data-reveal>
           <TipTapRenderer content={post.content} />
           <AttachmentsSection attachments={post.attachments} />
+          {post.is_preview && (
+            <PreviewGate
+              compact
+              title="Show more — this is a preview"
+              copy="Login or create a free account to read the full story and open attachments."
+              loginLabel="Login to read more"
+            />
+          )}
           <div className="detail-end-mark">
             <span>Campus Kabar · {category?.name || 'News'} desk</span>
             <ShareActions />

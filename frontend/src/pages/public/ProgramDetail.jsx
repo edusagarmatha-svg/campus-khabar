@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import Seo from '../../components/public/Seo';
 import { absoluteUrl } from '../../config/site';
 import { getPublicProgram } from '../../api/programs';
+import PreviewGate from '../../components/public/PreviewGate';
 
 function formatDate(value) {
   if (!value) return null;
@@ -146,6 +147,8 @@ export default function ProgramDetail() {
                             >
                               View / Download
                             </a>
+                          ) : program.preview?.limited ? (
+                            <span className="muted">Login to view</span>
                           ) : (
                             <span className="muted">Not uploaded</span>
                           )}
@@ -159,6 +162,21 @@ export default function ProgramDetail() {
               <div className="empty-state">
                 <p>Syllabi for this program have not been published yet.</p>
               </div>
+            )}
+
+            {program.preview?.limited && program.syllabi && program.syllabi.length > 0 && (
+              <PreviewGate
+                shown={program.syllabi.length}
+                total={program.syllabus_total ?? program.syllabi.length}
+                noun="semester syllabi"
+                title={
+                  (program.syllabus_total ?? 0) > program.syllabi.length
+                    ? `Login to see all ${program.syllabus_total} semester syllabi`
+                    : 'Login to download syllabus PDFs'
+                }
+                copy="Guests can preview the first semesters. Login or create a free account to download every syllabus PDF."
+                loginLabel="Login to show more"
+              />
             )}
           </>
         )}

@@ -1,8 +1,28 @@
 const programService = require('../services/programService');
 
+// Guests see a short preview of the catalogue and syllabus list.
+const GUEST_PROGRAM_LIMIT = 6;
+const GUEST_SYLLABUS_LIMIT = 2;
+
 async function listPublic(req, res) {
+  const isGuest = !req.user;
   const programs = await programService.listPrograms({ activeOnly: true });
-  res.status(200).json({ data: programs });
+  const total = programs.length;
+  const syllabusTotal = programs.reduce(
+    (sum, p) => sum + (Number(p.syllabus_count) || 0),
+    0,
+  );
+  const data = isGuest ? programs.slice(0, GUEST_PROGRAM_LIMIT) : programs;
+  res.status(200).json({
+    data,
+    total,
+    syllabus_total: syllabusTotal,
+    preview: {
+      limited: isGuest,
+      limit: GUEST_PROGRAM_LIMIT,
+      locked: isGuest && total > data.length,
+    },
+  });
 }
 
 async function listManaged(req, res) {
@@ -13,12 +33,22 @@ async function listManaged(req, res) {
 }
 
 async function getPublicBySlug(req, res) {
+  const isGuest = !req.user;
   const program = await programService.getProgramBySlug(req.params.slug);
   const syllabi = await programService.listSyllabi(program.id);
+  const visibleSyllabi = isGuest
+    ? syllabi.slice(0, GUEST_SYLLABUS_LIMIT).map((s) => ({ ...s, media: null }))
+    : syllabi;
   res.status(200).json({
     data: {
       ...programService.toPublicProgram(program),
-      syllabi,
+      syllabi: visibleSyllabi,
+      syllabus_total: syllabi.length,
+      preview: {
+        limited: isGuest,
+        limit: GUEST_SYLLABUS_LIMIT,
+        locked: isGuest && syllabi.length > visibleSyllabi.length,
+      },
     },
   });
 }

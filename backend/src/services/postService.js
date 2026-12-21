@@ -486,7 +486,19 @@ async function getPublicFacets(filters = {}) {
   return { districts, places };
 }
 
-async function listPublicPosts(filters = {}, pagination = {}) {
+// How much of a post a guest may see before signing in.
+const PREVIEW_CONTENT_BLOCKS = 2;
+
+function makePreviewPost(post) {
+  if (!post) return post;
+  let content = post.content;
+  if (content && typeof content === 'object' && Array.isArray(content.content)) {
+    content = { ...content, content: content.content.slice(0, PREVIEW_CONTENT_BLOCKS) };
+  }
+  return { ...post, content, attachments: [], is_preview: true };
+}
+
+async function listPublicPosts(filters = {}, pagination = {}, options = {}) {
   const page = Math.max(1, Number(pagination.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(pagination.limit) || 20));
   const offset = (page - 1) * limit;
@@ -532,13 +544,14 @@ async function listPublicPosts(filters = {}, pagination = {}) {
   }
 
   const rows = await rowsQuery;
+  const posts = rows.map(toPublicPost);
   return {
-    data: rows.map(toPublicPost),
+    data: options.preview ? posts.map(makePreviewPost) : posts,
     pagination: { page, limit, total: Number(total) || 0 },
   };
 }
 
-async function getPublicPostBySlug(slug) {
+async function getPublicPostBySlug(slug, options = {}) {
   const row = await db('posts')
     .leftJoin('media as cover_media', 'posts.cover_media_id', 'cover_media.id')
     .select(
@@ -560,6 +573,9 @@ async function getPublicPostBySlug(slug) {
     throw httpError(404, 'POST_NOT_FOUND', 'Post not found');
   }
   const post = toPublicPost(row);
+  if (options.preview) {
+    return makePreviewPost(post);
+  }
   post.attachments = await loadPostAttachments(row.id);
   return post;
 }

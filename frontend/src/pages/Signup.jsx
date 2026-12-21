@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import PasswordInput from '../components/forms/PasswordInput';
+import GoogleAuthButton from '../components/auth/GoogleAuthButton';
 
 function resolveRedirect(value) {
   if (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//')) {
@@ -12,7 +13,7 @@ function resolveRedirect(value) {
 }
 
 export default function Signup() {
-  const { register, user, loading } = useAuth();
+  const { register, googleLogin, user, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [name, setName] = useState('');
@@ -45,6 +46,19 @@ export default function Signup() {
       navigate(from && !from.startsWith('/admin') ? from : '/', { replace: true });
     } catch (err) {
       setError(err.message || 'Sign up failed');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogle(credential) {
+    setError('');
+    setSubmitting(true);
+    try {
+      await googleLogin(credential);
+      navigate(from && !from.startsWith('/admin') ? from : '/', { replace: true });
+    } catch (err) {
+      setError(err.message || 'Google sign-up failed');
     } finally {
       setSubmitting(false);
     }
@@ -109,6 +123,7 @@ export default function Signup() {
         <button type="submit" className="button" disabled={submitting}>
           {submitting ? 'Creating account…' : 'Create account'}
         </button>
+        <GoogleAuthButton onCredential={handleGoogle} text="signup_with" />
         <p className="auth-alt">
           Already have an account?{' '}
           <Link to="/login" state={location.state}>

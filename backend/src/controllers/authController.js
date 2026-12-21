@@ -40,6 +40,17 @@ async function register(req, res) {
   res.status(201).json({ accessToken: session.accessToken, user: session.user });
 }
 
+async function google(req, res) {
+  const user = await authService.loginWithGoogle(req.body.credential);
+  const session = await authService.createSession(user);
+  setRefreshCookie(res, session.refreshToken);
+  res.status(200).json({ accessToken: session.accessToken, user: session.user });
+}
+
+function googleConfig(req, res) {
+  res.status(200).json({ googleClientId: env.google.clientId || null });
+}
+
 async function refresh(req, res) {
   const cookieName = env.auth.cookie.name;
   const refreshToken = req.cookies && req.cookies[cookieName];
@@ -66,6 +77,8 @@ async function me(req, res) {
 module.exports = {
   login,
   register,
+  google,
+  googleConfig,
   refresh,
   logout,
   me,

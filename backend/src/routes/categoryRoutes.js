@@ -2,7 +2,7 @@ const express = require('express');
 const { z } = require('zod');
 
 const { validateBody } = require('../middleware/validate');
-const { authenticate, authorize } = require('../middleware/authenticate');
+const { authenticate, optionalAuthenticate, authorize } = require('../middleware/authenticate');
 const categoryController = require('../controllers/categoryController');
 
 const router = express.Router();
@@ -17,8 +17,8 @@ const categorySchema = z.object({
 
 const categoryUpdateSchema = categorySchema.partial();
 
-router.get('/', authenticate, categoryController.list);
-router.get('/:id', authenticate, categoryController.getById);
+router.get('/', optionalAuthenticate, categoryController.list);
+router.get('/:id', optionalAuthenticate, categoryController.getById);
 
 router.post('/', authenticate, authorize('admin'), validateBody(categorySchema), categoryController.create);
 router.patch('/:id', authenticate, authorize('admin'), validateBody(categoryUpdateSchema), categoryController.update);

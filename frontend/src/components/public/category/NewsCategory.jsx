@@ -65,6 +65,8 @@ export default function NewsCategory({
   locationBar,
   locationActive = false,
   onClearLocation,
+  isGuest = false,
+  previewGate = null,
   revealKey,
 }) {
   const ref = useReveal(`news-${revealKey || `${posts.length}-${page}-${newsFilters.q}-${newsFilters.scope}`}`);
@@ -478,12 +480,16 @@ export default function NewsCategory({
           </>
         )}
 
-        <CategoryPagination
-          page={page}
-          totalPages={totalPages}
-          onChange={onPageChange}
-          className="cat-pagination--news"
-        />
+        {isGuest ? (
+          previewGate
+        ) : (
+          <CategoryPagination
+            page={page}
+            totalPages={totalPages}
+            onChange={onPageChange}
+            className="cat-pagination--news"
+          />
+        )}
       </div>
     </div>
   );

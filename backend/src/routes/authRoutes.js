@@ -28,8 +28,14 @@ const registerSchema = z.object({
   password: z.string().min(8).max(72),
 });
 
+const googleSchema = z.object({
+  credential: z.string().trim().min(10).max(8192),
+});
+
+router.get('/config', authController.googleConfig);
 router.post('/login', loginRateLimiter, validateBody(loginSchema), authController.login);
 router.post('/register', authRateLimiter, validateOrigin, validateBody(registerSchema), authController.register);
+router.post('/google', authRateLimiter, validateOrigin, validateBody(googleSchema), authController.google);
 router.post('/refresh', authRateLimiter, validateOrigin, authController.refresh);
 router.post('/logout', authRateLimiter, validateOrigin, authController.logout);
 router.get('/me', authRateLimiter, authenticate, authController.me);

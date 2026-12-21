@@ -21,6 +21,8 @@ export default function ArticlesCategory({
   onPageChange,
   locationBar,
   locationActive = false,
+  isGuest = false,
+  previewGate = null,
   revealKey,
 }) {
   const ref = useReveal(`articles-${revealKey || `${posts.length}-${page}`}`);
@@ -221,12 +223,16 @@ export default function ArticlesCategory({
           </>
         )}
 
-        <CategoryPagination
-          page={page}
-          totalPages={totalPages}
-          onChange={onPageChange}
-          className="cat-pagination--articles"
-        />
+        {isGuest ? (
+          previewGate
+        ) : (
+          <CategoryPagination
+            page={page}
+            totalPages={totalPages}
+            onChange={onPageChange}
+            className="cat-pagination--articles"
+          />
+        )}
       </div>
     </div>
   );

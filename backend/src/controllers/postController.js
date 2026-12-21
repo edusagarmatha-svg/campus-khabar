@@ -1,5 +1,9 @@
 const postService = require('../services/postService');
 
+// Guests can read a short preview of each list and story. Signed-in users get
+// the full content and every page.
+const GUEST_POST_LIMIT = 3;
+
 function parsePagination(req) {
   return {
     page: req.query.page,
@@ -27,8 +31,25 @@ function parseFilters(req) {
 }
 
 async function listPublic(req, res) {
-  const result = await postService.listPublicPosts(parseFilters(req), parsePagination(req));
-  res.status(200).json(result);
+  const isGuest = !req.user;
+  const pagination = isGuest
+    ? { page: 1, limit: GUEST_POST_LIMIT }
+    : parsePagination(req);
+  const result = await postService.listPublicPosts(
+    parseFilters(req),
+    pagination,
+    { preview: isGuest },
+  );
+  res.status(200).json({
+    ...result,
+    preview: isGuest
+      ? {
+          limited: true,
+          limit: GUEST_POST_LIMIT,
+          locked: result.pagination.total > result.data.length,
+        }
+      : { limited: false },
+  });
 }
 
 async function publicFacets(req, res) {
@@ -40,8 +61,11 @@ async function publicFacets(req, res) {
 }
 
 async function getBySlug(req, res) {
-  const post = await postService.getPublicPostBySlug(req.params.slug);
-  res.status(200).json({ data: post });
+  const isGuest = !req.user;
+  const post = await postService.getPublicPostBySlug(req.params.slug, {
+    preview: isGuest,
+  });
+  res.status(200).json({ data: post, preview: isGuest });
 }
 
 async function listManaged(req, res) {

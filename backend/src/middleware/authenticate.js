@@ -44,6 +44,38 @@ async function authenticate(req, res, next) {
   next();
 }
 
+// Use on public routes that show a preview to guests. A valid token attaches
+// the current user; a missing or invalid token continues as a guest.
+async function optionalAuthenticate(req, res, next) {
+  const header = req.get('authorization') || '';
+  const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+  if (!match) {
+    return next();
+  }
+
+  try {
+    const payload = verifyAccessToken(match[1]);
+    const userId = Number(payload.sub);
+    if (Number.isInteger(userId) && userId > 0) {
+      const row = await db('users').where({ id: userId }).first();
+      if (row && row.is_active) {
+        req.user = {
+          id: row.id,
+          name: row.name,
+          email: row.email,
+          role: row.role,
+          is_active: Boolean(row.is_active),
+          last_login_at: row.last_login_at || null,
+        };
+      }
+    }
+  } catch {
+    // Invalid or expired token: continue as a guest.
+  }
+
+  return next();
+}
+
 function authorize(...allowedRoles) {
   const roles = allowedRoles.flat();
   return (req, res, next) => {
@@ -57,4 +89,4 @@ function authorize(...allowedRoles) {
   };
 }
 
-module.exports = { authenticate, authorize };
+module.exports = { authenticate, optionalAuthenticate, authorize };
