@@ -2532,3 +2532,220 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- News wire — alternating timeline ---------- */
+.news-wire {
+  list-style: none;
+  margin: clamp(44px, 5vw, 68px) 0 0;
+  padding: 0;
+  position: relative;
+}
+
+.news-wire::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  bottom: 44px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, rgba(11, 31, 58, 0.3), rgba(11, 31, 58, 0.1));
+}
+
+.news-wire-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
+  grid-template-areas: 'content spine media';
+  align-items: center;
+  padding: clamp(30px, 3.6vw, 48px) 0;
+}
+
+.news-wire-item--flip {
+  grid-template-areas: 'media spine content';
+}
+
+.news-wire-content {
+  grid-area: content;
+  min-width: 0;
+  padding-right: clamp(24px, 3vw, 48px);
+}
+
+.news-wire-item--flip .news-wire-content {
+  padding-right: 0;
+  padding-left: clamp(24px, 3vw, 48px);
+}
+
+.news-wire-content h3 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 1.9vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin: 8px 0 10px;
+}
+
+.news-wire-content h3 a {
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.news-wire-content h3 a:hover {
+  color: var(--color-accent);
+}
+
+.news-wire-content > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.62;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-wire-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+}
+
+.news-wire-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: gap 0.2s ease;
+}
+
+.news-wire-read:hover {
+  gap: 10px;
+  text-decoration: none;
+}
+
+.news-wire-spine {
+  grid-area: spine;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.news-wire-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 1px rgba(180, 35, 47, 0.4),
+    0 8px 18px -8px rgba(180, 35, 47, 0.65);
+  position: relative;
+  z-index: 1;
+}
+
+.news-wire-media {
+  grid-area: media;
+  display: block;
+  aspect-ratio: 4 / 3.2;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--color-cream-deep);
+  box-shadow: var(--shadow-card);
+}
+
+.news-wire-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease-out);
+}
+
+.news-wire-item:hover .news-wire-media img {
+  transform: scale(1.05);
+}
+
+.news-wire-foot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: clamp(40px, 4.5vw, 60px);
+}
+
+.news-wire-foot .news-aside-card,
+.news-wire-foot .news-tip {
+  height: 100%;
+}
+
+/* ---------- News wire responsive ---------- */
+@media (max-width: 1100px) {
+  .news-wire-item {
+    grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .news-wire::before {
+    left: 17px;
+    top: 30px;
+    bottom: 30px;
+  }
+
+  .news-wire-item,
+  .news-wire-item--flip {
+    grid-template-columns: 34px minmax(0, 1fr);
+    grid-template-areas:
+      'spine content'
+      'spine media';
+    align-items: start;
+    row-gap: 16px;
+    padding: 26px 0;
+  }
+
+  .news-wire-item--flip {
+    grid-template-areas:
+      'spine media'
+      'spine content';
+  }
+
+  .news-wire-content {
+    padding: 0;
+  }
+
+  .news-wire-spine {
+    justify-content: center;
+    padding-top: 4px;
+  }
+
+  .news-wire-media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .news-wire-foot {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .news-wire-item,
+  .news-wire-item--flip {
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+
+  .news-wire::before {
+    left: 13px;
+  }
+
+  .news-wire-dot {
+    width: 13px;
+    height: 13px;
+    border-width: 2px;
+  }
+}

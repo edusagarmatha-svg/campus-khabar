@@ -108,97 +108,100 @@ export default function NewsCategory({ category, posts, total, page, totalPages,
             </div>
           </div>
         ) : (
-          <div className="cat-news-grid">
-            <div className="cat-news-main">
-              <article className="news-lead" data-reveal>
-                <Link
-                  to={`/posts/${lead.slug}`}
-                  className="news-lead-media"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                >
-                  <img
-                    src={postCover(lead, 'news')}
-                    alt=""
-                    loading="eager"
-                    decoding="async"
-                  />
-                  <span className="news-lead-tag">Top story</span>
-                </Link>
-                <div className="news-lead-copy">
-                  <span className="cat-overline">Campus news</span>
-                  <h2>
-                    <Link to={`/posts/${lead.slug}`}>{lead.title}</Link>
-                  </h2>
-                  {lead.summary && <p>{lead.summary}</p>}
-                  <div className="news-lead-foot">
-                    <span className="news-lead-meta">
-                      <time dateTime={lead.published_at}>
-                        {formatDate(lead.published_at, {
-                          day: 'numeric',
-                          month: 'long',
-                          year: 'numeric',
-                        })}
-                      </time>
-                      <span aria-hidden="true">·</span>
-                      <span>{readingTime(lead.content)}</span>
-                    </span>
-                    <Link to={`/posts/${lead.slug}`} className="news-read">
-                      Read the story <ArrowRight />
-                    </Link>
-                  </div>
+          <>
+            <article className="news-lead" data-reveal>
+              <Link
+                to={`/posts/${lead.slug}`}
+                className="news-lead-media"
+                tabIndex={-1}
+                aria-hidden="true"
+              >
+                <img
+                  src={postCover(lead, 'news')}
+                  alt=""
+                  loading="eager"
+                  decoding="async"
+                />
+                <span className="news-lead-tag">Top story</span>
+              </Link>
+              <div className="news-lead-copy">
+                <span className="cat-overline">Campus news</span>
+                <h2>
+                  <Link to={`/posts/${lead.slug}`}>{lead.title}</Link>
+                </h2>
+                {lead.summary && <p>{lead.summary}</p>}
+                <div className="news-lead-foot">
+                  <span className="news-lead-meta">
+                    <time dateTime={lead.published_at}>
+                      {formatDate(lead.published_at, {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })}
+                    </time>
+                    <span aria-hidden="true">·</span>
+                    <span>{readingTime(lead.content)}</span>
+                  </span>
+                  <Link to={`/posts/${lead.slug}`} className="news-read">
+                    Read the story <ArrowRight />
+                  </Link>
                 </div>
-              </article>
+              </div>
+            </article>
 
-              <div className="news-secondary">
+            {rest.length > 0 && (
+              <ol className="news-wire">
                 {rest.map((post, i) => (
-                  <article
+                  <li
                     key={post.id}
-                    className="news-card"
+                    className={`news-wire-item${i % 2 === 1 ? ' news-wire-item--flip' : ''}`}
                     data-reveal
-                    style={{ '--reveal-delay': `${80 + i * 70}ms` }}
+                    style={{ '--reveal-delay': `${60 + i * 60}ms` }}
                   >
-                    <Link
-                      to={`/posts/${post.slug}`}
-                      className="news-card-media"
-                      tabIndex={-1}
-                      aria-hidden="true"
-                    >
-                      <img src={postCover(post, 'news')} alt="" loading="lazy" decoding="async" />
-                    </Link>
-                    <div className="news-card-body">
+                    <div className="news-wire-content">
                       <span className="cat-overline">News</span>
                       <h3>
                         <Link to={`/posts/${post.slug}`}>{post.title}</Link>
                       </h3>
                       {post.summary && <p>{post.summary}</p>}
-                      <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>
+                      <div className="news-wire-meta">
+                        <time dateTime={post.published_at}>
+                          {formatDate(post.published_at, {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </time>
+                        <span aria-hidden="true">·</span>
+                        <span>{readingTime(post.content)}</span>
+                        <Link to={`/posts/${post.slug}`} className="news-wire-read">
+                          Read story <ArrowRight />
+                        </Link>
+                      </div>
                     </div>
-                  </article>
-                ))}
-
-                {rest.length < 2 && (
-                  <article
-                    className="news-tip"
-                    data-reveal
-                    style={{ '--reveal-delay': '160ms' }}
-                  >
-                    <span className="cat-overline">Have a story tip?</span>
-                    <h3>The campus desk is listening.</h3>
-                    <p>
-                      Spotted something students should know? Staff can publish
-                      it straight to the newsroom.
-                    </p>
-                    <Link to="/login" className="news-tip-link">
-                      Staff login <ArrowRight />
+                    <span className="news-wire-spine" aria-hidden="true">
+                      <span className="news-wire-dot" />
+                    </span>
+                    <Link
+                      to={`/posts/${post.slug}`}
+                      className="news-wire-media"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    >
+                      <img
+                        src={postCover(post, 'news')}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
                     </Link>
-                  </article>
-                )}
-              </div>
-            </div>
+                  </li>
+                ))}
+              </ol>
+            )}
 
-            <aside className="cat-news-aside" data-reveal style={{ '--reveal-delay': '120ms' }}>
-              <div className="news-aside-card">
+            <div className="news-wire-foot">
+              <div className="news-aside-card" data-reveal>
                 <span className="cat-overline cat-overline--light">From the desk</span>
                 <h2>Reporting the campus, as it happens.</h2>
                 <p>
@@ -210,25 +213,19 @@ export default function NewsCategory({ category, posts, total, page, totalPages,
                 </Link>
               </div>
 
-              <div className="news-aside-list">
-                <div className="news-aside-list-head">
-                  <span>Latest headlines</span>
-                  <span>{String(total || posts.length).padStart(2, '0')}</span>
-                </div>
-                <ol>
-                  {posts.map((post, i) => (
-                    <li key={post.id}>
-                      <span className="news-aside-index">{String(i + 1).padStart(2, '0')}</span>
-                      <span className="news-aside-copy">
-                        <Link to={`/posts/${post.slug}`}>{post.title}</Link>
-                        <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </aside>
-          </div>
+              <article className="news-tip" data-reveal>
+                <span className="cat-overline">Have a story tip?</span>
+                <h3>The campus desk is listening.</h3>
+                <p>
+                  Spotted something students should know? Staff can publish
+                  it straight to the newsroom.
+                </p>
+                <Link to="/login" className="news-tip-link">
+                  Staff login <ArrowRight />
+                </Link>
+              </article>
+            </div>
+          </>
         )}
 
         <CategoryPagination
