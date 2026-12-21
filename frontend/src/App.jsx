@@ -20,6 +20,7 @@ import Category from './pages/public/Category';
 import Article from './pages/public/Article';
 import Search from './pages/public/Search';
 import ProgramsPage from './pages/public/Programs';
+import ProgramDetailPage from './pages/public/ProgramDetail';
 
 export default function App() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
             <Route path="/posts/:slug" element={<Article />} />
             <Route path="/search" element={<Search />} />
             <Route path="/programs" element={<ProgramsPage />} />
+            <Route path="/programs/:slug" element={<ProgramDetailPage />} />
           </Route>
 
           {/* Staff auth */}

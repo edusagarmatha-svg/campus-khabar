@@ -935,3 +935,31 @@
   margin: 2px 0 0;
   font-weight: 600;
 }
+
+.program-name-link {
+  color: var(--color-accent, #1a56db);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.program-name-link:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  margin-bottom: var(--space-4, 16px);
+  font-size: 0.9rem;
+  color: var(--color-text-secondary, #555);
+}
+
+.breadcrumb a {
+  color: var(--color-accent, #1a56db);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}

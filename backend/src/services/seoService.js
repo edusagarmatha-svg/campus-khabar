@@ -38,10 +38,9 @@ async function getPublicSitemapEntries() {
       .orderBy('sort_order', 'asc')
       .orderBy('name', 'asc'),
     db('programs')
-      .select('updated_at')
+      .select('slug', 'updated_at')
       .where({ status: 'active' })
-      .orderBy('updated_at', 'desc')
-      .first(),
+      .orderBy('updated_at', 'desc'),
   ]);
 
   const entries = [
@@ -59,10 +58,16 @@ async function getPublicSitemapEntries() {
     })),
     {
       loc: absoluteUrl('/programs'),
-      lastmod: isoDate(programs?.updated_at),
+      lastmod: isoDate(programs[0]?.updated_at),
       changefreq: 'weekly',
       priority: '0.6',
     },
+    ...programs.map((program) => ({
+      loc: absoluteUrl(`/programs/${encodeURIComponent(program.slug)}`),
+      lastmod: isoDate(program.updated_at),
+      changefreq: 'monthly',
+      priority: '0.5',
+    })),
     ...posts.map((post) => ({
       loc: absoluteUrl(`/posts/${encodeURIComponent(post.slug)}`),
       lastmod: isoDate(post.updated_at || post.published_at),

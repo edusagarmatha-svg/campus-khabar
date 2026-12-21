@@ -1,14 +1,25 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Seo from '../../components/public/Seo';
 import { absoluteUrl } from '../../config/site';
-import { listPublicPrograms, getPublicProgram } from '../../api/programs';
+import { listPublicPrograms } from '../../api/programs';
+
+function formatDate(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function formatDuration(program) {
+  if (!program.duration_years) return '—';
+  const unit = program.duration_type === 'annual' ? 'year' : program.duration_type === 'semester' ? 'semester' : 'yr';
+  return `${program.duration_years} ${unit}${program.duration_years > 1 ? 's' : ''}`;
+}
 
 export default function Programs() {
   const [programs, setPrograms] = useState([]);
-  const [selected, setSelected] = useState(null);
-  const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -16,7 +27,6 @@ export default function Programs() {
       try {
         const list = await listPublicPrograms();
         setPrograms(Array.isArray(list) ? list : []);
-        if (list.length > 0) setSelected(list[0].slug);
       } catch (e) {
         setError(e.message);
       } finally {
@@ -24,21 +34,6 @@ export default function Programs() {
       }
     })();
   }, []);
-
-  useEffect(() => {
-    if (!selected) return;
-    (async () => {
-      setDetailLoading(true);
-      try {
-        setDetail(await getPublicProgram(selected));
-      } catch (e) {
-        setDetail(null);
-        setError(e.message);
-      } finally {
-        setDetailLoading(false);
-      }
-    })();
-  }, [selected]);
 
   if (loading) {
     return (
@@ -71,97 +66,51 @@ export default function Programs() {
             <p>No programs published yet.</p>
           </div>
         ) : (
-          <>
-            <div className="program-picker">
-              <label htmlFor="program-select">Program</label>
-              <select
-                id="program-select"
-                value={selected || ''}
-                onChange={(e) => setSelected(e.target.value)}
-              >
-                {programs.map((p) => (
-                  <option key={p.id} value={p.slug}>
-                    {p.name}
-                  </option>
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>SN</th>
+                  <th>Level</th>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Duration</th>
+                  <th>Start</th>
+                  <th>End</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {programs.map((p, idx) => (
+                  <tr key={p.id}>
+                    <td>{idx + 1}</td>
+                    <td>{p.level || '—'}</td>
+                    <td>{p.code || '—'}</td>
+                    <td className="cell-title">
+                      <Link to={`/programs/${p.slug}`} className="program-name-link">
+                        {p.name}
+                      </Link>
+                      {p.syllabus_count > 0 && (
+                        <span className="text-muted"> ({p.syllabus_count} syllabus{p.syllabus_count > 1 ? 'es' : ''})</span>
+                      )}
+                    </td>
+                    <td>{p.program_type || '—'}</td>
+                    <td>{formatDuration(p)}</td>
+                    <td>{formatDate(p.start_date)}</td>
+                    <td>{formatDate(p.end_date)}</td>
+                    <td>
+                      {p.status === 'phased_out' ? (
+                        <span className="badge badge--muted">Phased out</span>
+                      ) : (
+                        <span className="badge badge--success">Active</span>
+                      )}
+                    </td>
+                  </tr>
                 ))}
-              </select>
-            </div>
-
-            {detailLoading && <p className="text-muted">Loading syllabi…</p>}
-
-            {detail && !detailLoading && (
-              <section className="section">
-                <div className="section-header">
-                  <h2>{detail.name}</h2>
-                </div>
-                <dl className="program-meta">
-                  {detail.code && (
-                    <div><dt>Code</dt><dd>{detail.code}</dd></div>
-                  )}
-                  {detail.level && (
-                    <div><dt>Level</dt><dd>{detail.level}</dd></div>
-                  )}
-                  {detail.program_type && (
-                    <div><dt>Type</dt><dd>{detail.program_type}</dd></div>
-                  )}
-                  {detail.duration_years && (
-                    <div>
-                      <dt>Duration</dt>
-                      <dd>
-                        {detail.duration_years} year{detail.duration_years > 1 ? 's' : ''}
-                        {detail.duration_type ? ` (${detail.duration_type})` : ''}
-                      </dd>
-                    </div>
-                  )}
-                  {detail.status === 'phased_out' && (
-                    <div><dt>Status</dt><dd>Phased out</dd></div>
-                  )}
-                </dl>
-
-                {detail.syllabi && detail.syllabi.length > 0 ? (
-                  <div className="table-scroll">
-                    <table className="data-table">
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>Semester</th>
-                          <th>Title</th>
-                          <th>Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {detail.syllabi.map((s, idx) => (
-                          <tr key={s.id}>
-                            <td>{idx + 1}</td>
-                            <td className="cell-title">{s.semester_label}</td>
-                            <td>{s.title || '—'}</td>
-                            <td>
-                              {s.media && s.media.file_url ? (
-                                <a
-                                  href={s.media.file_url}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="section-link"
-                                >
-                                  View / Download
-                                </a>
-                              ) : (
-                                <span className="muted">Not uploaded</span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="empty-state">
-                    <p>Syllabi for this program have not been published yet.</p>
-                  </div>
-                )}
-              </section>
-            )}
-          </>
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>
