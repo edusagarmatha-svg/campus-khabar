@@ -10,11 +10,69 @@ import { listPublicPrograms } from '../../api/programs';
 const FALLBACK_COVER = '/covers/hero-fallback.svg';
 
 const CATEGORY_COVERS = {
-  news: '/covers/news.svg',
-  articles: '/covers/articles.svg',
-  notices: '/covers/notices.svg',
-  announcements: '/covers/announcements.svg',
+  news: '/img/home/cat-news.jpg',
+  articles: '/img/home/cat-articles.jpg',
+  notices: '/img/home/cat-notices.jpg',
+  announcements: '/img/home/cat-announcements.jpg',
 };
+
+const FRESH_TILES = [
+  {
+    image: '/img/home/fresh-campus.jpg',
+    tag: 'Student life',
+    title: 'Between classes, out on campus',
+    to: '/category/news',
+    className: 'home-fresh-tile--tall',
+  },
+  {
+    image: '/img/home/fresh-lecture.jpg',
+    tag: 'Classrooms',
+    title: 'Lecture halls, full and buzzing',
+    to: '/programs',
+    className: '',
+  },
+  {
+    image: '/img/home/fresh-graduation.jpg',
+    tag: 'Milestones',
+    title: 'Graduation day, caps in the air',
+    to: '/category/news',
+    className: '',
+  },
+  {
+    image: '/img/home/fresh-library.jpg',
+    tag: 'Library & study',
+    title: 'Quiet corners for deep work',
+    to: '/category/articles',
+    className: 'home-fresh-tile--wide',
+  },
+];
+
+const QUICK_LINKS = [
+  { label: 'Latest news', to: '/category/news' },
+  { label: 'Articles & stories', to: '/category/articles' },
+  { label: 'Official notices', to: '/category/notices' },
+  { label: 'Announcements', to: '/category/announcements' },
+  { label: 'Programs & syllabi', to: '/programs' },
+];
+
+const FAQS = [
+  {
+    q: 'Where do I find official notices?',
+    a: 'Open Notices or Announcements from the top navigation. Every circular is listed newest first, with the date it was published.',
+  },
+  {
+    q: 'How do I download a syllabus?',
+    a: 'Go to Programs, choose your program, and open its page to see every syllabus PDF available for download.',
+  },
+  {
+    q: 'Can I search older stories?',
+    a: 'Yes. Use Search in the header to look across every published story, notice and announcement.',
+  },
+  {
+    q: 'How do I share a story with the desk?',
+    a: 'Staff members can sign in with Staff login to publish news, articles, notices and announcements.',
+  },
+];
 
 const TYPE_TO_SLUG = {
   news: 'news',
@@ -203,6 +261,19 @@ export default function Home() {
   );
   const stripPrograms = sortedPrograms.slice(0, 4);
   const totalSyllabi = programs.reduce((sum, p) => sum + (p.syllabus_count || 0), 0);
+  const levelSummary = useMemo(() => {
+    const counts = new Map();
+    programs.forEach((p) => {
+      const key = p.level || 'Other';
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    const order = ['bachelor', 'master', 'mphil', 'pgd', 'phd'];
+    return [...counts.entries()].sort((a, b) => {
+      const ai = order.findIndex((o) => a[0].toLowerCase().startsWith(o));
+      const bi = order.findIndex((o) => b[0].toLowerCase().startsWith(o));
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi) || b[1] - a[1];
+    });
+  }, [programs]);
 
   if (loading) {
     return (
@@ -306,7 +377,7 @@ export default function Home() {
         <section className="home-section home-latest" aria-labelledby="latest-heading">
           <div className="container">
             <div data-reveal>
-              <span className="home-eyebrow">Fresh off the campus</span>
+              <span className="home-eyebrow">Top stories</span>
               <h2 id="latest-heading" className="home-title home-title--spaced">
                 Latest Stories
               </h2>
@@ -383,6 +454,44 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <section className="home-section home-fresh" aria-labelledby="fresh-heading">
+        <div className="container">
+          <div className="home-fresh-head" data-reveal>
+            <div>
+              <span className="home-eyebrow">Campus life</span>
+              <h2 id="fresh-heading" className="home-title">
+                Fresh off the Campus
+              </h2>
+            </div>
+            <p className="home-cats-note">
+              A quick look at everyday campus life — classrooms, libraries,
+              student gatherings and the milestones that mark the year.
+            </p>
+          </div>
+
+          <div className="home-fresh-grid">
+            {FRESH_TILES.map((tile, i) => (
+              <Link
+                key={tile.title}
+                to={tile.to}
+                className={`home-fresh-tile ${tile.className}`.trim()}
+                data-reveal
+                style={{ '--reveal-delay': `${i * 70}ms` }}
+              >
+                <img src={tile.image} alt="" loading="lazy" decoding="async" />
+                <span className="home-fresh-shade" aria-hidden="true" />
+                <span className="home-fresh-copy">
+                  <span className="home-fresh-tag">{tile.tag}</span>
+                  <span className="home-fresh-title">
+                    {tile.title} <ArrowRight />
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {noticeCards.length > 0 && (
         <section className="home-section home-notices" aria-labelledby="notices-heading">
@@ -508,16 +617,16 @@ export default function Home() {
             <div className="home-about-frame">
               <img
                 className="home-about-art--main"
-                src="/covers/announcements.svg"
-                alt=""
+                src="/img/home/about-campus.jpg"
+                alt="University campus building and grounds"
                 loading="lazy"
                 decoding="async"
               />
             </div>
             <img
               className="home-about-art--sub"
-              src="/covers/news.svg"
-              alt=""
+              src="/img/home/about-students.jpg"
+              alt="Students studying together in the library"
               loading="lazy"
               decoding="async"
             />
@@ -538,7 +647,7 @@ export default function Home() {
         <section className="home-programs" aria-labelledby="programs-heading">
           <img
             className="home-programs-bg"
-            src="/covers/programs.svg"
+            src="/img/home/academics-bg.jpg"
             alt=""
             aria-hidden="true"
             loading="lazy"
@@ -561,6 +670,19 @@ export default function Home() {
                   <span>Syllabus PDFs</span>
                 </div>
               </div>
+              {levelSummary.length > 0 && (
+                <div className="home-program-levels" aria-label="Programs by level">
+                  {levelSummary.map(([level, count]) => (
+                    <Link
+                      key={level}
+                      to="/programs"
+                      className="home-program-level-chip"
+                    >
+                      <strong>{count}</strong> {level}
+                    </Link>
+                  ))}
+                </div>
+              )}
               <Link to="/programs" className="home-programs-cta">
                 Browse all programs <ArrowRight />
               </Link>
@@ -591,6 +713,47 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <section className="home-help" aria-labelledby="help-heading">
+        <div className="container home-help-grid">
+          <div className="home-help-copy" data-reveal>
+            <span className="home-eyebrow">Read, find, follow</span>
+            <h2 id="help-heading" className="home-title">
+              Campus Kabar, answered.
+            </h2>
+            <p className="home-cats-note">
+              Short answers to the questions readers ask most.
+            </p>
+            <div className="home-faq">
+              {FAQS.map((item, i) => (
+                <details
+                  key={item.q}
+                  className="home-faq-item"
+                  open={i === 0}
+                >
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+
+          <aside className="home-quick" data-reveal style={{ '--reveal-delay': '120ms' }}>
+            <span className="home-quick-eyebrow">Quick links</span>
+            <h3>Jump straight in</h3>
+            <ul>
+              {QUICK_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link to={link.to}>{link.label}</Link>
+                </li>
+              ))}
+            </ul>
+            <Link to="/search" className="home-quick-search">
+              Search the archive <ArrowRight />
+            </Link>
+          </aside>
+        </div>
+      </section>
 
       <section className="home-cta" aria-labelledby="cta-heading">
         <div className="container">
