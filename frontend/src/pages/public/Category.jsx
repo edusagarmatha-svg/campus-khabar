@@ -26,8 +26,13 @@ export default function Category() {
   const [pager, setPager] = useState({ slug, page: 1 });
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState([]);
+  const [newsQ, setNewsQ] = useState('');
+  const [newsScope, setNewsScope] = useState('news');
+  const [catCounts, setCatCounts] = useState({});
   const page = pager.slug === slug ? pager.page : 1;
   const setPage = (next) => setPager({ slug, page: next });
+  const isNews = slug === 'news';
 
   useEffect(() => {
     let active = true;
@@ -36,13 +41,34 @@ export default function Category() {
       try {
         const [cats, res] = await Promise.all([
           listCategories().catch(() => []),
-          listPublicPosts({ category: slug, page, limit: LIMIT }),
+          listPublicPosts({
+            category: isNews
+              ? newsScope === 'all'
+                ? undefined
+                : newsScope
+              : slug,
+            q: isNews && newsQ.trim() ? newsQ.trim() : undefined,
+            page,
+            limit: LIMIT,
+          }),
         ]);
         if (!active) return;
-        const found = (Array.isArray(cats) ? cats : []).find((c) => c.slug === slug);
+        const catList = Array.isArray(cats) ? cats : [];
+        setCategories(catList);
+        const found = catList.find((c) => c.slug === slug);
         setCategory(found || { name: slug, slug });
         setPosts(res?.data || []);
         setTotal(res?.pagination?.total ?? (res?.data || []).length);
+        if (isNews && catList.length) {
+          const counts = await Promise.all(
+            catList.map((c) =>
+              listPublicPosts({ category: c.slug, limit: 1 })
+                .then((r) => [c.slug, r?.pagination?.total ?? 0])
+                .catch(() => [c.slug, 0]),
+            ),
+          );
+          if (active) setCatCounts(Object.fromEntries(counts));
+        }
       } catch {
         if (!active) return;
         setCategory({ name: slug, slug });
@@ -55,7 +81,13 @@ export default function Category() {
     return () => {
       active = false;
     };
-  }, [slug, page]);
+  }, [slug, page, isNews, newsQ, newsScope]);
+
+  const changeNewsFilters = ({ q, scope }) => {
+    setNewsQ(q);
+    setNewsScope(scope);
+    setPager({ slug, page: 1 });
+  };
 
   const totalPages = Math.max(1, Math.ceil(total / LIMIT));
   const View = VIEWS[slug] || DefaultCategory;
@@ -94,6 +126,10 @@ export default function Category() {
           page={page}
           totalPages={totalPages}
           onPageChange={changePage}
+          categories={categories}
+          catCounts={catCounts}
+          newsFilters={{ q: newsQ, scope: newsScope }}
+          onNewsFiltersChange={changeNewsFilters}
         />
       )}
     </>

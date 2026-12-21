@@ -2749,3 +2749,311 @@
     border-width: 2px;
   }
 }
+
+/* ---------- News search & section filters ---------- */
+.news-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 22px 0 4px;
+}
+
+.news-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 320px;
+  max-width: 460px;
+  min-width: 0;
+}
+
+.news-search > svg {
+  position: absolute;
+  left: 16px;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.news-search input {
+  width: 100%;
+  padding: 13px 42px 13px 44px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  color: var(--color-ink);
+  background: #fff;
+  border: 1px solid rgba(11, 31, 58, 0.16);
+  border-radius: 999px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.news-search input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.news-search input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(180, 35, 47, 0.12);
+}
+
+.news-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.news-search-clear {
+  position: absolute;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.news-search-clear:hover {
+  color: var(--color-accent);
+  background: rgba(180, 35, 47, 0.08);
+}
+
+.news-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.news-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  background: #fff;
+  border: 1px solid rgba(11, 31, 58, 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.news-chip em {
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--color-cream-deep);
+  color: var(--color-text-secondary);
+}
+
+.news-chip:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.news-chip.is-active {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #fff;
+}
+
+.news-chip.is-active em {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+/* ---------- News search results ---------- */
+.news-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 26px 0 6px;
+}
+
+.news-results-head p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.news-results-head strong {
+  color: var(--color-ink);
+}
+
+.news-results-clear {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  background: none;
+  border: none;
+  padding: 4px 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.news-results {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.news-result {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid rgba(11, 31, 58, 0.1);
+  border-radius: 18px;
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+}
+
+.news-result:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card);
+}
+
+.news-result-media {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-cream-deep);
+}
+
+.news-result-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.news-result:hover .news-result-media img {
+  transform: scale(1.05);
+}
+
+.news-result-body {
+  min-width: 0;
+}
+
+.news-result-cat {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 6px;
+}
+
+.news-result-body h3 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 0 0 8px;
+}
+
+.news-result-body h3 a {
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.news-result-body h3 a:hover {
+  color: var(--color-accent);
+}
+
+.news-result-body > p {
+  margin: 0 0 12px;
+  color: var(--color-text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-result-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: var(--color-text-secondary);
+}
+
+.news-result-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.news-result-read:hover {
+  text-decoration: none;
+  gap: 9px;
+}
+
+/* ---------- Richer story descriptions ---------- */
+.news-lead-copy > p {
+  -webkit-line-clamp: 6;
+}
+
+.news-wire-content > p {
+  -webkit-line-clamp: 4;
+}
+
+/* ---------- News search responsive ---------- */
+@media (max-width: 900px) {
+  .news-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .news-search {
+    max-width: none;
+  }
+
+  .news-result {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .news-result-media {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 520px) {
+  .news-chip {
+    padding: 7px 12px;
+    font-size: 0.74rem;
+  }
+}

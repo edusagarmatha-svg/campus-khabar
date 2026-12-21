@@ -1,14 +1,40 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Breadcrumbs,
   CATEGORY_IMAGES,
+  CATEGORY_NAMES,
   CategoryPagination,
   formatDate,
   postCover,
   readingTime,
+  TYPE_TO_SLUG,
 } from '../editorial';
 import useReveal from '../../../hooks/useReveal';
+
+function SearchIcon({ size = 17 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}
+
+function slugFor(post) {
+  return TYPE_TO_SLUG[post?.post_type] || 'news';
+}
 
 function todayLine() {
   try {
@@ -23,10 +49,52 @@ function todayLine() {
   }
 }
 
-export default function NewsCategory({ category, posts, total, page, totalPages, onPageChange }) {
-  const ref = useReveal(`news-${posts.length}-${page}`);
+export default function NewsCategory({
+  category,
+  posts,
+  total,
+  page,
+  totalPages,
+  onPageChange,
+  categories = [],
+  catCounts = {},
+  newsFilters = { q: '', scope: 'news' },
+  onNewsFiltersChange,
+}) {
+  const ref = useReveal(`news-${posts.length}-${page}-${newsFilters.q}-${newsFilters.scope}`);
   const lead = posts[0];
   const rest = posts.slice(1);
+  const [qInput, setQInput] = useState(newsFilters.q || '');
+  const [prevQ, setPrevQ] = useState(newsFilters.q || '');
+  const debounceRef = useRef(null);
+
+  if ((newsFilters.q || '') !== prevQ) {
+    setPrevQ(newsFilters.q || '');
+    setQInput(newsFilters.q || '');
+  }
+
+  useEffect(() => () => clearTimeout(debounceRef.current), []);
+
+  const commitQuery = (value) => {
+    clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      onNewsFiltersChange?.({ q: value.trim(), scope: newsFilters.scope });
+    }, 350);
+  };
+
+  const selectScope = (scope) => {
+    clearTimeout(debounceRef.current);
+    onNewsFiltersChange?.({ q: qInput.trim(), scope });
+  };
+
+  const filtering = Boolean(newsFilters.q?.trim()) || newsFilters.scope !== 'news';
+  const scopeName =
+    newsFilters.scope === 'all'
+      ? 'all sections'
+      : (categories.find((c) => c.slug === newsFilters.scope)?.name ||
+        CATEGORY_NAMES[newsFilters.scope] ||
+        newsFilters.scope);
+  const allCount = Object.values(catCounts).reduce((a, b) => a + (b || 0), 0);
 
   return (
     <div className="cat-news" ref={ref}>
@@ -51,8 +119,11 @@ export default function NewsCategory({ category, posts, total, page, totalPages,
               <span>{todayLine()}</span>
               <span aria-hidden="true">·</span>
               <span>
-                {String(total || posts.length).padStart(2, '0')}{' '}
-                {total === 1 ? 'story' : 'stories'} on file
+                {filtering
+                  ? `${total} ${total === 1 ? 'result' : 'results'}`
+                  : `${String(total || posts.length).padStart(2, '0')} ${
+                      total === 1 ? 'story' : 'stories'
+                    } on file`}
               </span>
               {lead?.published_at && (
                 <>
@@ -75,7 +146,7 @@ export default function NewsCategory({ category, posts, total, page, totalPages,
             )}
           </div>
         </div>
-        {lead && (
+        {lead && !filtering && (
           <div className="container cat-news-ticker">
             <span className="cat-news-ticker-label">
               <span className="cat-news-ticker-dot" aria-hidden="true" />
@@ -89,8 +160,162 @@ export default function NewsCategory({ category, posts, total, page, totalPages,
         )}
       </header>
 
+      <div className="container news-toolbar">
+        <label className="news-search">
+          <SearchIcon />
+          <input
+            type="search"
+            value={qInput}
+            onChange={(e) => {
+              setQInput(e.target.value);
+              commitQuery(e.target.value);
+            }}
+            placeholder="Search stories — try “scholarship” or “admissions”…"
+            aria-label="Search news and campus updates"
+          />
+          {qInput && (
+            <button
+              type="button"
+              className="news-search-clear"
+              onClick={() => {
+                setQInput('');
+                clearTimeout(debounceRef.current);
+                onNewsFiltersChange?.({ q: '', scope: newsFilters.scope });
+              }}
+              aria-label="Clear search"
+            >
+              ×
+            </button>
+          )}
+        </label>
+        <div className="news-chips" role="group" aria-label="Filter by section">
+          <button
+            type="button"
+            className={`news-chip${newsFilters.scope === 'all' ? ' is-active' : ''}`}
+            onClick={() => selectScope('all')}
+            aria-pressed={newsFilters.scope === 'all'}
+          >
+            All sections
+            {allCount > 0 && <em>{allCount}</em>}
+          </button>
+          {categories.map((c) => (
+            <button
+              key={c.id || c.slug}
+              type="button"
+              className={`news-chip${newsFilters.scope === c.slug ? ' is-active' : ''}`}
+              onClick={() => selectScope(c.slug)}
+              aria-pressed={newsFilters.scope === c.slug}
+            >
+              {c.name}
+              {(catCounts[c.slug] ?? 0) > 0 && <em>{catCounts[c.slug]}</em>}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="container cat-news-body">
-        {posts.length === 0 ? (
+        {filtering ? (
+          <>
+            <div className="news-results-head" data-reveal>
+              <p>
+                {total === 0
+                  ? 'No stories matched'
+                  : `${String(total).padStart(2, '0')} ${total === 1 ? 'story' : 'stories'} matched`}
+                {newsFilters.q?.trim() && (
+                  <>
+                    {' '}for “<strong>{newsFilters.q.trim()}</strong>”
+                  </>
+                )}
+                {newsFilters.scope !== 'all' && newsFilters.scope !== 'news' && (
+                  <> in {scopeName}</>
+                )}
+                {newsFilters.scope === 'all' && <> across {scopeName}</>}
+              </p>
+              {(newsFilters.q?.trim() || newsFilters.scope !== 'news') && (
+                <button
+                  type="button"
+                  className="news-results-clear"
+                  onClick={() => {
+                    setQInput('');
+                    clearTimeout(debounceRef.current);
+                    onNewsFiltersChange?.({ q: '', scope: 'news' });
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+            {posts.length === 0 ? (
+              <div className="cat-empty cat-empty--news" data-reveal>
+                <span className="cat-empty-kicker">Newsroom</span>
+                <h2>Nothing on file for that search.</h2>
+                <p>
+                  Try a different keyword or section — the archive covers news,
+                  articles, notices and announcements.
+                </p>
+                <div className="cat-empty-actions">
+                  <button
+                    type="button"
+                    className="cat-btn cat-btn--red"
+                    onClick={() => {
+                      setQInput('');
+                      clearTimeout(debounceRef.current);
+                      onNewsFiltersChange?.({ q: '', scope: 'news' });
+                    }}
+                  >
+                    Back to latest news <ArrowRight />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <ol className="news-results">
+                {posts.map((post) => {
+                  const pSlug = slugFor(post);
+                  return (
+                    <li key={post.id} className="news-result" data-reveal>
+                      <Link
+                        to={`/posts/${post.slug}`}
+                        className="news-result-media"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                      >
+                        <img
+                          src={postCover(post, pSlug)}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </Link>
+                      <div className="news-result-body">
+                        <span className="news-result-cat">
+                          {CATEGORY_NAMES[pSlug] || pSlug}
+                        </span>
+                        <h3>
+                          <Link to={`/posts/${post.slug}`}>{post.title}</Link>
+                        </h3>
+                        {post.summary && <p>{post.summary}</p>}
+                        <div className="news-result-meta">
+                          <time dateTime={post.published_at}>
+                            {formatDate(post.published_at, {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </time>
+                          <span aria-hidden="true">·</span>
+                          <span>{readingTime(post.content)}</span>
+                          <Link to={`/posts/${post.slug}`} className="news-result-read">
+                            Read story <ArrowRight />
+                          </Link>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </>
+        ) : posts.length === 0 ? (
           <div className="cat-empty cat-empty--news" data-reveal>
             <span className="cat-empty-kicker">Newsroom</span>
             <h2>The desk is quiet — for now.</h2>
