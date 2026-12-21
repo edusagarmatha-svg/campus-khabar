@@ -7,6 +7,7 @@ import {
   dateParts,
   formatDate,
   postCover,
+  postLocation,
   readingTime,
 } from '../editorial';
 import useReveal from '../../../hooks/useReveal';
@@ -17,8 +18,18 @@ const DESK_LINKS = [
   { label: 'Search the archive', to: '/search' },
 ];
 
-export default function AnnouncementsCategory({ category, posts, total, page, totalPages, onPageChange }) {
-  const ref = useReveal(`announcements-${posts.length}-${page}`);
+export default function AnnouncementsCategory({
+  category,
+  posts,
+  total,
+  page,
+  totalPages,
+  onPageChange,
+  locationBar,
+  locationActive = false,
+  revealKey,
+}) {
+  const ref = useReveal(`announcements-${revealKey || `${posts.length}-${page}`}`);
   const lead = posts[0];
   const rest = posts.slice(1);
   const count = String(total || posts.length).padStart(2, '0');
@@ -67,13 +78,15 @@ export default function AnnouncementsCategory({ category, posts, total, page, to
       </header>
 
       <div className="container cat-bul-body">
+        {locationBar}
         {posts.length === 0 ? (
           <div className="cat-empty cat-empty--articles" data-reveal>
             <span className="cat-empty-kicker">Announcements</span>
-            <h2>Nothing announced yet.</h2>
+            <h2>{locationActive ? 'No announcements match this location.' : 'Nothing announced yet.'}</h2>
             <p>
-              When the campus has an admission window, an event or a deadline to share, it will
-              appear here first.
+              {locationActive
+                ? 'Try another district or place, or clear the location filter to see every announcement.'
+                : 'When the campus has an admission window, an event or a deadline to share, it will appear here first.'}
             </p>
             <div className="cat-empty-actions">
               <Link to="/category/notices" className="cat-btn cat-btn--red">
@@ -115,6 +128,12 @@ export default function AnnouncementsCategory({ category, posts, total, page, to
                     </time>
                     <span aria-hidden="true">·</span>
                     <span>{readingTime(lead.content)}</span>
+                    {postLocation(lead) && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="post-loc">{postLocation(lead)}</span>
+                      </>
+                    )}
                     {lead.expires_at && (
                       <>
                         <span aria-hidden="true">·</span>
@@ -186,6 +205,9 @@ export default function AnnouncementsCategory({ category, posts, total, page, to
                             <Link to={`/posts/${post.slug}`} className="cat-bul-read">
                               See details <ArrowRight />
                             </Link>
+                            {postLocation(post) && (
+                              <span className="cat-bul-until post-loc">{postLocation(post)}</span>
+                            )}
                             {post.expires_at && (
                               <span className="cat-bul-until">
                                 Until{' '}

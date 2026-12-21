@@ -5,6 +5,7 @@ import RequireRole from './auth/RequireRole';
 import AppShell from './components/layout/AppShell';
 import PublicLayout from './components/public/PublicLayout';
 import Login from './pages/Login';
+import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import Categories from './pages/Categories';
 import PostsList from './pages/PostsList';
@@ -37,8 +38,9 @@ export default function App() {
             <Route path="/programs/:slug" element={<ProgramDetailPage />} />
           </Route>
 
-          {/* Staff auth */}
+          {/* Auth */}
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
 
           {/* Staff application */}
           <Route

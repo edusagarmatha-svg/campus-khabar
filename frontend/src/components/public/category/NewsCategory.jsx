@@ -8,10 +8,12 @@ import {
   CategoryPagination,
   formatDate,
   postCover,
+  postLocation,
   readingTime,
   TYPE_TO_SLUG,
 } from '../editorial';
 import useReveal from '../../../hooks/useReveal';
+import { useAuth } from '../../../auth/AuthContext';
 
 function SearchIcon({ size = 17 }) {
   return (
@@ -60,8 +62,20 @@ export default function NewsCategory({
   catCounts = {},
   newsFilters = { q: '', scope: 'news' },
   onNewsFiltersChange,
+  locationBar,
+  locationActive = false,
+  onClearLocation,
+  revealKey,
 }) {
-  const ref = useReveal(`news-${posts.length}-${page}-${newsFilters.q}-${newsFilters.scope}`);
+  const ref = useReveal(`news-${revealKey || `${posts.length}-${page}-${newsFilters.q}-${newsFilters.scope}`}`);
+  const { user } = useAuth();
+  const isStaff = user?.role === 'admin' || user?.role === 'editor';
+  const clearAllFilters = () => {
+    setQInput('');
+    clearTimeout(debounceRef.current);
+    onNewsFiltersChange?.({ q: '', scope: 'news' });
+    if (locationActive) onClearLocation?.();
+  };
   const lead = posts[0];
   const rest = posts.slice(1);
   const [qInput, setQInput] = useState(newsFilters.q || '');
@@ -87,7 +101,7 @@ export default function NewsCategory({
     onNewsFiltersChange?.({ q: qInput.trim(), scope });
   };
 
-  const filtering = Boolean(newsFilters.q?.trim()) || newsFilters.scope !== 'news';
+  const filtering = Boolean(newsFilters.q?.trim()) || newsFilters.scope !== 'news' || locationActive;
   const scopeName =
     newsFilters.scope === 'all'
       ? 'all sections'
@@ -214,6 +228,7 @@ export default function NewsCategory({
       </div>
 
       <div className="container cat-news-body">
+        {locationBar}
         {filtering ? (
           <>
             <div className="news-results-head" data-reveal>
@@ -231,15 +246,11 @@ export default function NewsCategory({
                 )}
                 {newsFilters.scope === 'all' && <> across {scopeName}</>}
               </p>
-              {(newsFilters.q?.trim() || newsFilters.scope !== 'news') && (
+              {(newsFilters.q?.trim() || newsFilters.scope !== 'news' || locationActive) && (
                 <button
                   type="button"
                   className="news-results-clear"
-                  onClick={() => {
-                    setQInput('');
-                    clearTimeout(debounceRef.current);
-                    onNewsFiltersChange?.({ q: '', scope: 'news' });
-                  }}
+                  onClick={clearAllFilters}
                 >
                   Clear filters
                 </button>
@@ -257,11 +268,7 @@ export default function NewsCategory({
                   <button
                     type="button"
                     className="cat-btn cat-btn--red"
-                    onClick={() => {
-                      setQInput('');
-                      clearTimeout(debounceRef.current);
-                      onNewsFiltersChange?.({ q: '', scope: 'news' });
-                    }}
+                    onClick={clearAllFilters}
                   >
                     Back to latest news <ArrowRight />
                   </button>
@@ -304,6 +311,12 @@ export default function NewsCategory({
                           </time>
                           <span aria-hidden="true">·</span>
                           <span>{readingTime(post.content)}</span>
+                          {postLocation(post) && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="post-loc">{postLocation(post)}</span>
+                            </>
+                          )}
                           <Link to={`/posts/${post.slug}`} className="news-result-read">
                             Read story <ArrowRight />
                           </Link>
@@ -399,6 +412,12 @@ export default function NewsCategory({
                         </time>
                         <span aria-hidden="true">·</span>
                         <span>{readingTime(post.content)}</span>
+                        {postLocation(post) && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="post-loc">{postLocation(post)}</span>
+                          </>
+                        )}
                         <Link to={`/posts/${post.slug}`} className="news-wire-read">
                           Read story <ArrowRight />
                         </Link>
@@ -445,9 +464,15 @@ export default function NewsCategory({
                   Spotted something students should know? Staff can publish
                   it straight to the newsroom.
                 </p>
-                <Link to="/login" className="news-tip-link">
-                  Staff login <ArrowRight />
-                </Link>
+                {isStaff ? (
+                  <Link to="/admin" className="news-tip-link">
+                    Staff console <ArrowRight />
+                  </Link>
+                ) : (
+                  <Link to="/search" className="news-tip-link">
+                    Search the archive <ArrowRight />
+                  </Link>
+                )}
               </article>
             </div>
           </>

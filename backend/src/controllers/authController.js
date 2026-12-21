@@ -33,6 +33,13 @@ async function login(req, res) {
   res.status(200).json({ accessToken: session.accessToken, user: session.user });
 }
 
+async function register(req, res) {
+  const user = await authService.registerReader(req.body);
+  const session = await authService.createSession(user);
+  setRefreshCookie(res, session.refreshToken);
+  res.status(201).json({ accessToken: session.accessToken, user: session.user });
+}
+
 async function refresh(req, res) {
   const cookieName = env.auth.cookie.name;
   const refreshToken = req.cookies && req.cookies[cookieName];
@@ -58,6 +65,7 @@ async function me(req, res) {
 
 module.exports = {
   login,
+  register,
   refresh,
   logout,
   me,

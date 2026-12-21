@@ -91,6 +91,9 @@ export default function ProgramDetail() {
               {program.level && (
                 <div><dt>Level</dt><dd>{program.level}</dd></div>
               )}
+              {program.faculty && (
+                <div><dt>Faculty</dt><dd>{program.faculty}</dd></div>
+              )}
               {program.program_type && (
                 <div><dt>Type</dt><dd>{program.program_type}</dd></div>
               )}

@@ -15,6 +15,8 @@ function parseFilters(req) {
     filters.featured = req.query.featured === 'true';
   }
   if (req.query.q) filters.q = req.query.q;
+  if (req.query.district) filters.district = req.query.district;
+  if (req.query.place) filters.place = req.query.place;
   if (req.query.sort) filters.sort = req.query.sort;
   if (req.query.status) filters.status = req.query.status;
   if (req.query.author) filters.author = req.query.author;
@@ -27,6 +29,14 @@ function parseFilters(req) {
 async function listPublic(req, res) {
   const result = await postService.listPublicPosts(parseFilters(req), parsePagination(req));
   res.status(200).json(result);
+}
+
+async function publicFacets(req, res) {
+  const facets = await postService.getPublicFacets({
+    post_type: req.query.post_type,
+    category: req.query.category,
+  });
+  res.status(200).json({ data: facets });
 }
 
 async function getBySlug(req, res) {
@@ -120,6 +130,7 @@ async function requestRevisionChanges(req, res) {
 
 module.exports = {
   listPublic,
+  publicFacets,
   getBySlug,
   listManaged,
   getById,

@@ -6,12 +6,26 @@ import {
   CategoryPagination,
   formatDate,
   postCover,
+  postLocation,
   readingTime,
 } from '../editorial';
 import useReveal from '../../../hooks/useReveal';
+import { useAuth } from '../../../auth/AuthContext';
 
-export default function ArticlesCategory({ category, posts, total, page, totalPages, onPageChange }) {
-  const ref = useReveal(`articles-${posts.length}-${page}`);
+export default function ArticlesCategory({
+  category,
+  posts,
+  total,
+  page,
+  totalPages,
+  onPageChange,
+  locationBar,
+  locationActive = false,
+  revealKey,
+}) {
+  const ref = useReveal(`articles-${revealKey || `${posts.length}-${page}`}`);
+  const { user } = useAuth();
+  const isStaff = user?.role === 'admin' || user?.role === 'editor';
   const lead = posts[0];
   const rest = posts.slice(1);
 
@@ -46,13 +60,15 @@ export default function ArticlesCategory({ category, posts, total, page, totalPa
       </header>
 
       <div className="container cat-art-body">
+        {locationBar}
         {posts.length === 0 ? (
           <div className="cat-empty cat-empty--articles" data-reveal>
             <span className="cat-empty-kicker">The next issue</span>
-            <h2>The page is open.</h2>
+            <h2>{locationActive ? 'No articles match this location.' : 'The page is open.'}</h2>
             <p>
-              No essays have been published here yet. The first long read is
-              being written — until then, the newsroom has the latest.
+              {locationActive
+                ? 'Try another district or place, or clear the location filter to see every article.'
+                : 'No essays have been published here yet. The first long read is being written — until then, the newsroom has the latest.'}
             </p>
             <div className="cat-empty-actions">
               <Link to="/category/news" className="cat-btn cat-btn--ink">
@@ -141,6 +157,12 @@ export default function ArticlesCategory({ category, posts, total, page, totalPa
                           </time>
                           <span aria-hidden="true">·</span>
                           <span>{readingTime(post.content)}</span>
+                          {postLocation(post) && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="post-loc">{postLocation(post)}</span>
+                            </>
+                          )}
                           <Link to={`/posts/${post.slug}`} className="art-index-read">
                             Read <ArrowRight />
                           </Link>
@@ -185,9 +207,15 @@ export default function ArticlesCategory({ category, posts, total, page, totalPa
                   Students and staff can pitch a long read — interviews,
                   investigations and campus issues welcome.
                 </p>
-                <Link to="/login" className="news-tip-link">
-                  Staff login <ArrowRight />
-                </Link>
+                {isStaff ? (
+                  <Link to="/admin" className="news-tip-link">
+                    Staff console <ArrowRight />
+                  </Link>
+                ) : (
+                  <Link to="/search" className="news-tip-link">
+                    Search the archive <ArrowRight />
+                  </Link>
+                )}
               </article>
             </div>
           </>

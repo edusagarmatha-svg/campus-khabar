@@ -10,6 +10,7 @@ import {
 
 const EMPTY_FORM = {
   name: '',
+  faculty: '',
   code: '',
   level: '',
   program_type: '',
@@ -34,6 +35,7 @@ const STATUSES = [
 function toPayload(form) {
   const payload = {
     name: form.name.trim(),
+    faculty: form.faculty.trim() || null,
     code: form.code.trim() || null,
     level: form.level.trim() || null,
     program_type: form.program_type.trim() || null,
@@ -50,6 +52,7 @@ function toPayload(form) {
 function formFromProgram(p) {
   return {
     name: p.name || '',
+    faculty: p.faculty || '',
     code: p.code || '',
     level: p.level || '',
     program_type: p.program_type || '',
@@ -165,6 +168,7 @@ export default function Programs() {
             <thead>
               <tr>
                 <th>Name</th>
+                <th>Faculty</th>
                 <th>Code</th>
                 <th>Level</th>
                 <th>Type</th>
@@ -178,6 +182,7 @@ export default function Programs() {
               {items.map((p) => (
                 <tr key={p.id}>
                   <td className="cell-title">{p.name}</td>
+                  <td>{p.faculty || '—'}</td>
                   <td>{p.code || '—'}</td>
                   <td>{p.level || '—'}</td>
                   <td>{p.program_type || '—'}</td>
@@ -240,6 +245,20 @@ export default function Programs() {
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   required
                 />
+              </label>
+              <label>
+                Faculty
+                <input
+                  value={form.faculty}
+                  onChange={(e) => setForm({ ...form, faculty: e.target.value })}
+                  placeholder="e.g. Faculty of Management"
+                  list="program-faculties"
+                />
+                <datalist id="program-faculties">
+                  {[...new Set(items.map((p) => p.faculty).filter(Boolean))].map((f) => (
+                    <option key={f} value={f} />
+                  ))}
+                </datalist>
               </label>
               <div className="form-row">
                 <label>

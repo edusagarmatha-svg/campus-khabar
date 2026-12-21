@@ -66,6 +66,14 @@ export function readingTime(content) {
   return `${Math.max(1, Math.ceil(words / 200))} min read`;
 }
 
+export function postLocation(post) {
+  if (!post) return '';
+  const parts = [post.place, post.district]
+    .map((v) => (v ? String(v).trim() : ''))
+    .filter(Boolean);
+  return parts.filter((v, i) => parts.indexOf(v) === i).join(', ');
+}
+
 export function postCover(post, slug) {
   if (post?.cover_image?.file_url) return post.cover_image.file_url;
   return CATEGORY_IMAGES[slug] || CATEGORY_IMAGES.news;

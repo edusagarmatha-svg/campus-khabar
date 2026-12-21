@@ -6,6 +6,7 @@ import {
   dateParts,
   formatDate,
   postCover,
+  postLocation,
   readingTime,
 } from '../editorial';
 import useReveal from '../../../hooks/useReveal';
@@ -27,8 +28,18 @@ function noticeStatus(post) {
   };
 }
 
-export default function NoticesCategory({ category, posts, total, page, totalPages, onPageChange }) {
-  const ref = useReveal(`notices-${posts.length}-${page}`);
+export default function NoticesCategory({
+  category,
+  posts,
+  total,
+  page,
+  totalPages,
+  onPageChange,
+  locationBar,
+  locationActive = false,
+  revealKey,
+}) {
+  const ref = useReveal(`notices-${revealKey || `${posts.length}-${page}`}`);
   const count = String(total || posts.length).padStart(2, '0');
   const latest = posts[0];
 
@@ -64,6 +75,7 @@ export default function NoticesCategory({ category, posts, total, page, totalPag
       </header>
 
       <div className="container cat-reg-body">
+        {locationBar}
         <div className="cat-reg-grid">
           <section className="cat-reg-main" aria-label="Notice register" data-reveal>
             <div className="cat-reg-head">
@@ -75,10 +87,11 @@ export default function NoticesCategory({ category, posts, total, page, totalPag
               <div className="cat-reg-empty">
                 <span className="cat-reg-pin" aria-hidden="true" />
                 <span className="cat-overline">Notice board</span>
-                <h2>No notices on the board today.</h2>
+                <h2>{locationActive ? 'No notices match this location.' : 'No notices on the board today.'}</h2>
                 <p>
-                  Notices appear here the moment the campus office publishes them. Check the
-                  announcements desk for time-sensitive updates.
+                  {locationActive
+                    ? 'Try another district or place, or clear the location filter to see every notice.'
+                    : 'Notices appear here the moment the campus office publishes them. Check the announcements desk for time-sensitive updates.'}
                 </p>
                 <Link to="/category/announcements" className="cat-btn cat-btn--ink">
                   Read announcements <ArrowRight />
@@ -117,6 +130,9 @@ export default function NoticesCategory({ category, posts, total, page, totalPag
                         <span className="cat-reg-copy">
                           <span className="cat-reg-meta">
                             <span className="cat-reg-tag">Notice</span>
+                            {postLocation(post) && (
+                              <span className="post-loc">{postLocation(post)}</span>
+                            )}
                             <span className={`cat-reg-status cat-reg-status--${status.tone}`}>
                               {status.label}
                             </span>

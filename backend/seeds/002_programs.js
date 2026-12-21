@@ -75,6 +75,7 @@ exports.seed = async function seed(knex) {
   const rows = PROGRAM_NAMES.map((name, index) => ({
     name,
     slug: slugify(name),
+    faculty: 'Faculty of Management',
     level: guessLevel(name),
     status: 'active',
     sort_order: (index + 1) * 10,

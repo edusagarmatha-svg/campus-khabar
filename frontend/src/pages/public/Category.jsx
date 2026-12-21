@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Seo from '../../components/public/Seo';
 import { absoluteUrl } from '../../config/site';
-import { listPublicPosts } from '../../api/posts';
+import { listPublicPosts, getPublicPostFacets } from '../../api/posts';
 import { listCategories } from '../../api/categories';
+import LocationFilter from '../../components/public/category/LocationFilter';
 import NewsCategory from '../../components/public/category/NewsCategory';
 import ArticlesCategory from '../../components/public/category/ArticlesCategory';
 import NoticesCategory from '../../components/public/category/NoticesCategory';
@@ -17,6 +18,7 @@ const VIEWS = {
   announcements: AnnouncementsCategory,
 };
 
+const LOCATION_SLUGS = ['news', 'articles', 'notices', 'announcements'];
 const LIMIT = 12;
 
 export default function Category() {
@@ -30,9 +32,34 @@ export default function Category() {
   const [newsQ, setNewsQ] = useState('');
   const [newsScope, setNewsScope] = useState('news');
   const [catCounts, setCatCounts] = useState({});
+  const [loc, setLoc] = useState({ slug, district: '', place: '' });
+  const [facets, setFacets] = useState({ districts: [], places: [] });
   const page = pager.slug === slug ? pager.page : 1;
   const setPage = (next) => setPager({ slug, page: next });
   const isNews = slug === 'news';
+  const district = loc.slug === slug ? loc.district : '';
+  const place = loc.slug === slug ? loc.place : '';
+  const locationActive = Boolean(district || place);
+  const scopeCategory = isNews ? (newsScope === 'all' ? undefined : newsScope) : slug;
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await getPublicPostFacets({ category: scopeCategory });
+        if (!active) return;
+        setFacets({
+          districts: res?.districts || [],
+          places: res?.places || [],
+        });
+      } catch {
+        if (active) setFacets({ districts: [], places: [] });
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [scopeCategory]);
 
   useEffect(() => {
     let active = true;
@@ -42,12 +69,10 @@ export default function Category() {
         const [cats, res] = await Promise.all([
           listCategories().catch(() => []),
           listPublicPosts({
-            category: isNews
-              ? newsScope === 'all'
-                ? undefined
-                : newsScope
-              : slug,
+            category: scopeCategory,
             q: isNews && newsQ.trim() ? newsQ.trim() : undefined,
+            district: district || undefined,
+            place: place || undefined,
             page,
             limit: LIMIT,
           }),
@@ -81,7 +106,7 @@ export default function Category() {
     return () => {
       active = false;
     };
-  }, [slug, page, isNews, newsQ, newsScope]);
+  }, [slug, page, isNews, newsQ, scopeCategory, district, place]);
 
   const changeNewsFilters = ({ q, scope }) => {
     setNewsQ(q);
@@ -89,8 +114,16 @@ export default function Category() {
     setPager({ slug, page: 1 });
   };
 
+  const changeLocation = (next) => {
+    setLoc({ slug, district: next.district || '', place: next.place || '' });
+    setPager({ slug, page: 1 });
+  };
+
+  const clearLocation = () => changeLocation({ district: '', place: '' });
+
   const totalPages = Math.max(1, Math.ceil(total / LIMIT));
   const View = VIEWS[slug] || DefaultCategory;
+  const showLocation = LOCATION_SLUGS.includes(slug);
 
   const changePage = (next) => {
     setPage(next);
@@ -99,6 +132,15 @@ export default function Category() {
   };
 
   const name = category?.name || slug;
+  const locationBar = showLocation ? (
+    <LocationFilter
+      districts={facets.districts}
+      places={facets.places}
+      district={district}
+      place={place}
+      onChange={changeLocation}
+    />
+  ) : null;
 
   return (
     <>
@@ -130,6 +172,10 @@ export default function Category() {
           catCounts={catCounts}
           newsFilters={{ q: newsQ, scope: newsScope }}
           onNewsFiltersChange={changeNewsFilters}
+          locationBar={locationBar}
+          locationActive={locationActive}
+          onClearLocation={clearLocation}
+          revealKey={`${slug}|${page}|${district}|${place}|${posts.map((p) => p.id).join('_')}`}
         />
       )}
     </>

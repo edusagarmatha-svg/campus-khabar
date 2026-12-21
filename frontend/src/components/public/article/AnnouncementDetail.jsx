@@ -11,6 +11,7 @@ import {
   dateParts,
   formatDate,
   postCover,
+  postLocation,
   readingTime,
 } from '../editorial';
 import useReveal from '../../../hooks/useReveal';
@@ -47,6 +48,9 @@ export default function AnnouncementDetail({ post, category, related }) {
                 <ClockIcon />
                 {readingTime(post.content)}
               </span>
+              {postLocation(post) && (
+                <span className="post-loc">{postLocation(post)}</span>
+              )}
               {post.expires_at && (
                 <span>
                   Valid until {formatDate(post.expires_at, { day: 'numeric', month: 'long', year: 'numeric' })}

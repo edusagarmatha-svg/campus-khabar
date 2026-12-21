@@ -17,8 +17,8 @@ const categorySchema = z.object({
 
 const categoryUpdateSchema = categorySchema.partial();
 
-router.get('/', categoryController.list);
-router.get('/:id', categoryController.getById);
+router.get('/', authenticate, categoryController.list);
+router.get('/:id', authenticate, categoryController.getById);
 
 router.post('/', authenticate, authorize('admin'), validateBody(categorySchema), categoryController.create);
 router.patch('/:id', authenticate, authorize('admin'), validateBody(categoryUpdateSchema), categoryController.update);

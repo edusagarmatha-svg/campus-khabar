@@ -7,6 +7,8 @@ const mediaService = require('./mediaService');
 const POST_TITLE_MAX = 255;
 const POST_SLUG_MAX = 255;
 const POST_SUMMARY_MAX = 500;
+const POST_DISTRICT_MAX = 100;
+const POST_PLACE_MAX = 150;
 const REVIEW_FEEDBACK_MAX = 4000;
 const VALID_POST_TYPES = ['news', 'article', 'notice', 'announcement'];
 const VALID_STATUSES = [
@@ -51,6 +53,8 @@ function toPublicPost(row) {
     title: row.title,
     slug: row.slug,
     summary: row.summary,
+    district: row.district || null,
+    place: row.place || null,
     content: normaliseContent(row.content),
     post_type: row.post_type,
     category_id: row.category_id,
@@ -104,6 +108,8 @@ function toManagedRevision(row) {
     title: row.title,
     slug: row.slug || null,
     summary: row.summary,
+    district: row.district || null,
+    place: row.place || null,
     content: normaliseContent(row.content),
     post_type: row.post_type,
     category_id: row.category_id,
@@ -188,6 +194,30 @@ function normalizePostInput(input = {}, { partial = false } = {}) {
         throw httpError(400, 'INVALID_SUMMARY', `Summary must be at most ${POST_SUMMARY_MAX} characters`);
       }
       out.summary = summary;
+    }
+  }
+
+  if (input.district !== undefined) {
+    if (input.district === null || String(input.district).trim() === '') {
+      out.district = null;
+    } else {
+      const district = String(input.district).trim();
+      if (district.length > POST_DISTRICT_MAX) {
+        throw httpError(400, 'INVALID_DISTRICT', `District must be at most ${POST_DISTRICT_MAX} characters`);
+      }
+      out.district = district;
+    }
+  }
+
+  if (input.place !== undefined) {
+    if (input.place === null || String(input.place).trim() === '') {
+      out.place = null;
+    } else {
+      const place = String(input.place).trim();
+      if (place.length > POST_PLACE_MAX) {
+        throw httpError(400, 'INVALID_PLACE', `Place must be at most ${POST_PLACE_MAX} characters`);
+      }
+      out.place = place;
     }
   }
 
@@ -378,14 +408,11 @@ function parseDate(value) {
 
 // --- Public reads ---------------------------------------------------------
 
-async function listPublicPosts(filters = {}, pagination = {}) {
-  const page = Math.max(1, Number(pagination.page) || 1);
-  const limit = Math.min(50, Math.max(1, Number(pagination.limit) || 20));
-  const offset = (page - 1) * limit;
-
-  // Only approved, published posts are public. Drafts, submissions awaiting
-  // review, returned submissions and unpublished posts never match this filter.
-  let query = db('posts')
+// Shared public filters: only approved, published posts are readable. Drafts,
+// submissions awaiting review, returned submissions and unpublished posts never
+// match these filters.
+async function applyPublicFilters(query, filters = {}) {
+  query = query
     .where({ status: 'published' })
     .whereNull('deleted_at')
     .where((qb) => {
@@ -406,12 +433,65 @@ async function listPublicPosts(filters = {}, pagination = {}) {
   if (filters.featured !== undefined) {
     query = query.where({ is_featured: Boolean(filters.featured) });
   }
+  if (filters.district) {
+    query = query.where({ district: String(filters.district).trim() });
+  }
+  if (filters.place) {
+    query = query.where({ place: String(filters.place).trim() });
+  }
   if (filters.q) {
     const term = `%${String(filters.q).trim()}%`;
     query = query.where((qb) => {
       qb.where('title', 'like', term).orWhere('summary', 'like', term);
     });
   }
+  return query;
+}
+
+async function getPublicFacets(filters = {}) {
+  const query = await applyPublicFilters(db('posts'), {
+    post_type: filters.post_type,
+    category: filters.category,
+  });
+
+  const rows = await query
+    .select('district', 'place')
+    .whereNotNull('district')
+    .whereNot('district', '')
+    .distinct()
+    .orderBy('district', 'asc')
+    .orderBy('place', 'asc');
+
+  const districts = [];
+  const places = [];
+  const seenDistricts = new Set();
+  const seenPlaces = new Set();
+
+  rows.forEach((row) => {
+    const district = String(row.district || '').trim();
+    const place = String(row.place || '').trim();
+    if (district && !seenDistricts.has(district)) {
+      seenDistricts.add(district);
+      districts.push(district);
+    }
+    if (place) {
+      const key = `${district}|${place}`;
+      if (!seenPlaces.has(key)) {
+        seenPlaces.add(key);
+        places.push({ district, place });
+      }
+    }
+  });
+
+  return { districts, places };
+}
+
+async function listPublicPosts(filters = {}, pagination = {}) {
+  const page = Math.max(1, Number(pagination.page) || 1);
+  const limit = Math.min(50, Math.max(1, Number(pagination.limit) || 20));
+  const offset = (page - 1) * limit;
+
+  const query = await applyPublicFilters(db('posts'), filters);
 
   const countQuery = query.clone().clearSelect().count({ total: '*' }).first();
   const { total } = await countQuery;
@@ -598,6 +678,8 @@ async function createPost(user, input) {
       title: normalized.title,
       slug,
       summary: normalized.summary === undefined ? null : normalized.summary,
+      district: normalized.district === undefined ? null : normalized.district,
+      place: normalized.place === undefined ? null : normalized.place,
       content: normalized.content,
       post_type: normalized.post_type,
       category_id: normalized.category_id,
@@ -730,6 +812,8 @@ async function updatePost(user, id, input) {
   if (normalized.title !== undefined) updates.title = normalized.title;
   if (newSlug !== undefined) updates.slug = newSlug;
   if (normalized.summary !== undefined) updates.summary = normalized.summary;
+  if (normalized.district !== undefined) updates.district = normalized.district;
+  if (normalized.place !== undefined) updates.place = normalized.place;
   // Knex does not serialise objects for UPDATE on a JSON column, so the value
   // is stringified explicitly here.
   if (normalized.content !== undefined) updates.content = JSON.stringify(normalized.content);
@@ -1093,6 +1177,8 @@ function revisionPayloadFromPost(post, input) {
   const merged = {
     title: input.title !== undefined ? input.title : post.title,
     summary: input.summary !== undefined ? input.summary : post.summary,
+    district: input.district !== undefined ? input.district : post.district,
+    place: input.place !== undefined ? input.place : post.place,
     content: input.content !== undefined ? input.content : normaliseContent(post.content),
     post_type: input.post_type !== undefined ? input.post_type : post.post_type,
     category_id: input.category_id !== undefined ? input.category_id : post.category_id,
@@ -1182,6 +1268,8 @@ async function createRevision(user, postId, input = {}) {
       // snapshot; it falls back to the live slug when the editor did not change it.
       slug: normalized.slug || post.slug,
       summary: normalized.summary === undefined ? null : normalized.summary,
+      district: normalized.district === undefined ? null : normalized.district,
+      place: normalized.place === undefined ? null : normalized.place,
       content: normalized.content,
       post_type: normalized.post_type,
       category_id: normalized.category_id,
@@ -1288,7 +1376,7 @@ async function updateRevision(user, revisionId, input = {}) {
   }
 
   const updates = {};
-  for (const key of ['title', 'slug', 'summary', 'content', 'post_type', 'category_id', 'cover_media_id']) {
+  for (const key of ['title', 'slug', 'summary', 'district', 'place', 'content', 'post_type', 'category_id', 'cover_media_id']) {
     if (normalized[key] === undefined) continue;
     updates[key] = key === 'content' ? JSON.stringify(normalized[key]) : normalized[key];
   }
@@ -1425,6 +1513,8 @@ async function approveRevision(user, revisionId) {
       title: revision.title,
       slug,
       summary: revision.summary,
+      district: revision.district || null,
+      place: revision.place || null,
       content: typeof revision.content === 'string' ? revision.content : JSON.stringify(revision.content),
       post_type: revision.post_type,
       category_id: revision.category_id,
@@ -1474,6 +1564,7 @@ module.exports = {
   collectMediaIds,
   normalizePostInput,
   listPublicPosts,
+  getPublicFacets,
   getPublicPostBySlug,
   listManagedPosts,
   getManagedPostById,

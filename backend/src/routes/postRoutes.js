@@ -27,6 +27,8 @@ const postCreateSchema = z.object({
   title: z.string().trim().min(1).max(255),
   slug: z.string().trim().min(1).max(255).optional(),
   summary: z.string().trim().max(500).nullable().optional(),
+  district: z.string().trim().max(100).nullable().optional(),
+  place: z.string().trim().max(150).nullable().optional(),
   content: z.any(),
   post_type: postTypeSchema,
   category_id: z.coerce.number().int().positive(),
@@ -48,6 +50,8 @@ const revisionSchema = z.object({
   title: z.string().trim().min(1).max(255).optional(),
   slug: z.string().trim().min(1).max(255).optional(),
   summary: z.string().trim().max(500).nullable().optional(),
+  district: z.string().trim().max(100).nullable().optional(),
+  place: z.string().trim().max(150).nullable().optional(),
   content: z.any().optional(),
   post_type: postTypeSchema.optional(),
   category_id: z.coerce.number().int().positive().optional(),
@@ -67,6 +71,8 @@ const publicQuerySchema = z.object({
   featured: z.enum(['true', 'false']).optional(),
   q: z.string().trim().max(200).optional(),
   sort: z.enum(['latest', 'featured']).optional(),
+  district: z.string().trim().max(100).optional(),
+  place: z.string().trim().max(150).optional(),
 });
 
 const managedQuerySchema = z.object({
@@ -84,8 +90,9 @@ const queueQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).optional(),
 });
 
-// Public
-router.get('/', validateQuery(publicQuerySchema), postController.listPublic);
+// Public (requires a signed-in user)
+router.get('/facets', authenticate, validateQuery(publicQuerySchema), postController.publicFacets);
+router.get('/', authenticate, validateQuery(publicQuerySchema), postController.listPublic);
 
 // Staff — declared before the public "/:slug" route so that "review-queue"
 // and "manage/..." are not swallowed by the slug matcher.
@@ -108,6 +115,6 @@ router.patch('/:id', authenticate, authorize('admin', 'editor'), validateBody(po
 router.delete('/:id', authenticate, authorize('admin', 'editor'), postController.remove);
 
 // Public detail (after the staff routes above)
-router.get('/:slug', postController.getBySlug);
+router.get('/:slug', authenticate, postController.getBySlug);
 
 module.exports = router;

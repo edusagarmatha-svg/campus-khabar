@@ -141,14 +141,18 @@ export default function Staff() {
                   <td className="cell-title">{u.name}</td>
                   <td>{u.email}</td>
                   <td>
-                    <select
-                      value={u.role}
-                      onChange={(e) => changeRole(u, e.target.value)}
-                      disabled={u.id === user?.id}
-                    >
-                      <option value="editor">Editor</option>
-                      <option value="admin">Admin</option>
-                    </select>
+                    {u.role === 'reader' ? (
+                      <span className="badge badge--muted">Reader</span>
+                    ) : (
+                      <select
+                        value={u.role}
+                        onChange={(e) => changeRole(u, e.target.value)}
+                        disabled={u.id === user?.id}
+                      >
+                        <option value="editor">Editor</option>
+                        <option value="admin">Admin</option>
+                      </select>
+                    )}
                   </td>
                   <td>
                     <span className={`badge ${u.is_active ? 'badge--success' : 'badge--muted'}`}>

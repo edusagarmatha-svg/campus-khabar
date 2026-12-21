@@ -6,6 +6,7 @@ import { absoluteUrl } from '../../config/site';
 import { listPublicPosts } from '../../api/posts';
 import { listCategories } from '../../api/categories';
 import { listPublicPrograms } from '../../api/programs';
+import { useAuth } from '../../auth/AuthContext';
 
 const FALLBACK_COVER = '/covers/hero-fallback.svg';
 
@@ -70,7 +71,7 @@ const FAQS = [
   },
   {
     q: 'How do I share a story with the desk?',
-    a: 'Staff members can sign in with Staff login to publish news, articles, notices and announcements.',
+    a: 'Staff members login and open the admin console to publish news, articles, notices and announcements.',
   },
 ];
 
@@ -115,6 +116,8 @@ function ArrowRight() {
 }
 
 export default function Home() {
+  const { user } = useAuth();
+  const isStaff = user?.role === 'admin' || user?.role === 'editor';
   const [posts, setPosts] = useState([]);
   const [featured, setFeatured] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -767,11 +770,17 @@ export default function Home() {
               </p>
             </div>
             <div className="home-cta-actions">
-              <Link to="/login" className="home-cta-primary">
-                Staff login <ArrowRight />
-              </Link>
-              <Link to="/search" className="home-cta-secondary">
-                Search the archive
+              {isStaff ? (
+                <Link to="/admin" className="home-cta-primary">
+                  Admin console <ArrowRight />
+                </Link>
+              ) : (
+                <Link to="/search" className="home-cta-primary">
+                  Search the archive <ArrowRight />
+                </Link>
+              )}
+              <Link to="/programs" className="home-cta-secondary">
+                Browse programs
               </Link>
             </div>
           </div>

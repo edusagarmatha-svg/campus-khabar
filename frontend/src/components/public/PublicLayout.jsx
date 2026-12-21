@@ -1,7 +1,8 @@
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { listCategories } from "../../api/categories";
 import { listPublicPosts } from "../../api/posts";
+import { useAuth } from "../../auth/AuthContext";
 import StructuredData from "./StructuredData";
 import { SITE_NAME, SITE_URL } from "../../config/site";
 
@@ -81,11 +82,17 @@ export default function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, loading: authLoading, logout } = useAuth();
+  const isStaff = user?.role === 'admin' || user?.role === 'editor';
 
   useEffect(() => {
+    if (!user) return undefined;
+    let active = true;
     (async () => {
       try {
         const cats = await listCategories();
+        if (!active) return;
         setCategories(
           Array.isArray(cats)
             ? cats
@@ -94,18 +101,26 @@ export default function PublicLayout() {
             : [],
         );
       } catch {
-        setCategories([]);
+        if (active) setCategories([]);
       }
     })();
     (async () => {
       try {
         const res = await listPublicPosts({ limit: 1 });
-        setTickerPost((res?.data || [])[0] || null);
+        if (active) setTickerPost((res?.data || [])[0] || null);
       } catch {
-        setTickerPost(null);
+        if (active) setTickerPost(null);
       }
     })();
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  async function handleLogout() {
+    await logout();
+    navigate('/');
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -135,10 +150,11 @@ export default function PublicLayout() {
       ? location.pathname === '/'
       : location.pathname === path || location.pathname.startsWith(`${path}/`);
 
-  const tickerLabel = tickerPost
+  const tickerLabel = user && tickerPost
     ? tickerPost.title
     : 'Campus news, updates and information — all in one place';
   const tickerHref = tickerPost ? `/posts/${tickerPost.slug}` : '/search';
+  const gateFrom = `${location.pathname}${location.search}`;
 
   return (
     <div className="public-shell">
@@ -154,7 +170,7 @@ export default function PublicLayout() {
             {todayLabel()}
           </span>
 
-          {tickerPost ? (
+          {user && tickerPost ? (
             <div className="top-bar-ticker">
               <span className="top-bar-pill">Latest</span>
               <Link to={tickerHref} className="top-bar-ticker-link">
@@ -171,10 +187,27 @@ export default function PublicLayout() {
             <Link to="/programs">Syllabus</Link>
           </nav>
 
-          <Link to="/login" className="top-bar-admin">
-            <LockIcon />
-            Admin Login
-          </Link>
+          {user ? (
+            <>
+              <span className="top-bar-user" title={user.email}>
+                {user.name}
+              </span>
+              {isStaff && (
+                <Link to="/admin" className="top-bar-admin">
+                  <LockIcon />
+                  Admin
+                </Link>
+              )}
+              <button type="button" className="top-bar-logout" onClick={handleLogout}>
+                Logout
+              </button>
+            </>
+          ) : (
+            <Link to="/login" className="top-bar-admin">
+              <LockIcon />
+              Admin Login
+            </Link>
+          )}
         </div>
       </div>
 
@@ -202,16 +235,17 @@ export default function PublicLayout() {
             <Link to="/" className={isActive('/') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
               Home
             </Link>
-            {categories.slice(0, 6).map((c) => (
-              <Link
-                key={c.id}
-                to={`/category/${c.slug}`}
-                className={isActive(`/category/${c.slug}`) ? 'active' : ''}
-                onClick={() => setMenuOpen(false)}
-              >
-                {c.name}
-              </Link>
-            ))}
+            {user &&
+              categories.slice(0, 6).map((c) => (
+                <Link
+                  key={c.id}
+                  to={`/category/${c.slug}`}
+                  className={isActive(`/category/${c.slug}`) ? 'active' : ''}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {c.name}
+                </Link>
+              ))}
             <Link to="/programs" className={isActive('/programs') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
               Programs
             </Link>
@@ -244,7 +278,35 @@ export default function PublicLayout() {
       </header>
 
       <main id="main-content" className="site-main">
-        <Outlet />
+        {authLoading ? (
+          <div className="container page-center member-gate-loading">
+            <p>Loading…</p>
+          </div>
+        ) : user ? (
+          <Outlet />
+        ) : (
+          <section className="member-gate" aria-labelledby="member-gate-heading">
+            <div className="container member-gate-inner">
+              <span className="member-gate-icon" aria-hidden="true">
+                <LockIcon />
+              </span>
+              <span className="cat-overline">Members only</span>
+              <h1 id="member-gate-heading">Login to read Campus Kabar</h1>
+              <p>
+                News, articles, notices, announcements and programmes are for
+                signed-in members. Create a free account or login to continue.
+              </p>
+              <div className="member-gate-actions">
+                <Link to="/login" state={{ from: gateFrom }} className="cat-btn cat-btn--red">
+                  Login
+                </Link>
+                <Link to="/signup" state={{ from: gateFrom }} className="cat-btn cat-btn--ink">
+                  Create account
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
       <footer className="site-footer">
@@ -270,11 +332,12 @@ export default function PublicLayout() {
 
             <div className="footer-col">
               <h3>Explore</h3>
-              {categories.map((c) => (
-                <Link key={c.id} to={`/category/${c.slug}`}>
-                  {c.name}
-                </Link>
-              ))}
+              {user &&
+                categories.map((c) => (
+                  <Link key={c.id} to={`/category/${c.slug}`}>
+                    {c.name}
+                  </Link>
+                ))}
               <Link to="/programs">Programs &amp; Syllabi</Link>
             </div>
 
@@ -283,7 +346,16 @@ export default function PublicLayout() {
               <Link to="/">Home</Link>
               <Link to="/search">Search</Link>
               <Link to="/programs">Programs &amp; Syllabi</Link>
-              <Link to="/login">Staff login</Link>
+              {user ? (
+                <>
+                  {isStaff && <Link to="/admin">Admin console</Link>}
+                  <button type="button" className="footer-link-btn" onClick={handleLogout}>
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <Link to="/login">Staff login</Link>
+              )}
             </div>
           </div>
 

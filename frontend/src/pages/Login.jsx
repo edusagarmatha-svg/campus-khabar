@@ -1,21 +1,27 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import PasswordInput from '../components/forms/PasswordInput';
 
-const STAFF_HOME = '/admin';
+function isStaff(user) {
+  return user?.role === 'admin' || user?.role === 'editor';
+}
 
-// Only ever send staff back to an internal staff path. Anything else (public
-// pages, external URLs, protocol-relative URLs) falls back to the console.
+// Only ever send users back to an internal path. Staff keep access to staff
+// pages; readers never land on a staff path.
 function resolveRedirect(value) {
-  if (
-    typeof value === 'string' &&
-    (value === STAFF_HOME || value.startsWith(`${STAFF_HOME}/`) || value.startsWith(`${STAFF_HOME}?`)) &&
-    !value.startsWith('//')
-  ) {
+  if (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//')) {
+    if (value === '/login' || value === '/signup') return null;
     return value;
   }
-  return STAFF_HOME;
+  return null;
+}
+
+function destinationFor(user, requested) {
+  if (requested && (isStaff(user) || !requested.startsWith('/admin'))) {
+    return requested;
+  }
+  return isStaff(user) ? '/admin' : '/';
 }
 
 export default function Login() {
@@ -30,7 +36,7 @@ export default function Login() {
   const from = resolveRedirect(location.state?.from);
 
   if (!loading && user) {
-    return <Navigate to={from} replace />;
+    return <Navigate to={destinationFor(user, from)} replace />;
   }
 
   async function handleSubmit(e) {
@@ -38,8 +44,8 @@ export default function Login() {
     setError('');
     setSubmitting(true);
     try {
-      await login(email, password);
-      navigate(from, { replace: true });
+      const logged = await login(email, password);
+      navigate(destinationFor(logged, from), { replace: true });
     } catch (err) {
       setError(err.message || 'Login failed');
     } finally {
@@ -49,11 +55,26 @@ export default function Login() {
 
   return (
     <div className="auth-shell">
-      <form className="auth-card" onSubmit={handleSubmit}>
-        <h1>Staff login</h1>
+      <form className="auth-card auth-card--wide" onSubmit={handleSubmit}>
+        <div className="auth-brand">
+          <img src="/campus-khabar-logo.webp" alt="Campus Kabar" width="1507" height="347" />
+        </div>
+        <div>
+          <h1>Login</h1>
+          <p className="auth-sub">
+            Login to read news, articles, notices, announcements and programmes.
+            Staff members use the same form and go to the admin console.
+          </p>
+        </div>
         <label>
           Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
         </label>
         <label>
           Password
@@ -68,6 +89,15 @@ export default function Login() {
         <button type="submit" className="button" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
+        <p className="auth-alt">
+          New to Campus Kabar?{' '}
+          <Link to="/signup" state={location.state}>
+            Create an account
+          </Link>
+        </p>
+        <p className="auth-alt auth-alt--muted">
+          <Link to="/">Back to Campus Kabar</Link>
+        </p>
       </form>
     </div>
   );

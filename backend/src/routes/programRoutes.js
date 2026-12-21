@@ -13,6 +13,7 @@ const statusSchema = z.enum(['active', 'phased_out']);
 const programSchema = z.object({
   name: z.string().trim().min(1).max(255),
   slug: z.string().trim().min(1).max(160).optional(),
+  faculty: z.string().trim().max(120).nullable().optional(),
   code: z.string().trim().max(32).nullable().optional(),
   level: z.string().trim().max(32).nullable().optional(),
   program_type: z.string().trim().max(64).nullable().optional(),
@@ -39,9 +40,9 @@ const listQuerySchema = z.object({
   all: z.enum(['true', 'false']).optional(),
 });
 
-// Public
-router.get('/', programController.listPublic);
-router.get('/:slug', programController.getPublicBySlug);
+// Public (requires a signed-in user)
+router.get('/', authenticate, programController.listPublic);
+router.get('/:slug', authenticate, programController.getPublicBySlug);
 
 // Staff — declared before nothing conflicts because "/:slug" is a single
 // segment while the staff paths below are nested under manage/ and syllabi/.

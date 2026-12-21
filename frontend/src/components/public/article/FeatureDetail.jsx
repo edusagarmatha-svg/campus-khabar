@@ -10,6 +10,7 @@ import {
   coverAlt,
   formatDate,
   postCover,
+  postLocation,
   readingTime,
 } from '../editorial';
 import useReveal from '../../../hooks/useReveal';
@@ -39,6 +40,12 @@ export default function FeatureDetail({ post, category, related }) {
           <time dateTime={post.published_at}>{formatDate(post.published_at, { day: 'numeric', month: 'long', year: 'numeric' })}</time>
           <span aria-hidden="true">·</span>
           <span>{readingTime(post.content)}</span>
+          {postLocation(post) && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="post-loc">{postLocation(post)}</span>
+            </>
+          )}
         </div>
       </header>
 

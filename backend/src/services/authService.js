@@ -11,6 +11,9 @@ const {
 } = require('../utils/token');
 
 const REFRESH_TOKEN_TTL_MS = env.auth.refreshTokenTtlSeconds * 1000;
+const READER_NAME_MAX = 120;
+const READER_PASSWORD_MIN = 8;
+const READER_PASSWORD_MAX_BYTES = 72;
 
 function normalizeEmail(email) {
   return String(email).trim().toLowerCase();
@@ -71,6 +74,55 @@ async function verifyCredentials(email, password) {
   }
 
   return toPublicUser(user);
+}
+
+async function registerReader(input = {}) {
+  const name = String(input.name || '').trim();
+  if (name.length < 1 || name.length > READER_NAME_MAX) {
+    throw httpError(400, 'INVALID_NAME', `Name must be 1-${READER_NAME_MAX} characters`);
+  }
+
+  const email = normalizeEmail(input.email || '');
+  if (!email || !email.includes('@') || email.length > 255) {
+    throw httpError(400, 'INVALID_EMAIL', 'A valid email is required');
+  }
+
+  const password = typeof input.password === 'string' ? input.password : '';
+  if (password.length < READER_PASSWORD_MIN) {
+    throw httpError(
+      400,
+      'INVALID_PASSWORD',
+      `Password must be at least ${READER_PASSWORD_MIN} characters`,
+    );
+  }
+  if (Buffer.byteLength(password, 'utf8') > READER_PASSWORD_MAX_BYTES) {
+    throw httpError(400, 'INVALID_PASSWORD', 'Password is too long');
+  }
+
+  const existing = await findUserByEmail(email);
+  if (existing) {
+    throw httpError(409, 'EMAIL_IN_USE', 'Email is already registered');
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  let id;
+  try {
+    [id] = await db('users').insert({
+      name,
+      email,
+      password_hash: passwordHash,
+      role: 'reader',
+      is_active: true,
+    });
+  } catch (error) {
+    if (error && (error.code === 'ER_DUP_ENTRY' || error.errno === 1062)) {
+      throw httpError(409, 'EMAIL_IN_USE', 'Email is already registered');
+    }
+    throw error;
+  }
+
+  return toPublicUser(await db('users').where({ id }).first());
 }
 
 async function createSession(user) {
@@ -263,6 +315,7 @@ module.exports = {
   findUserByEmail,
   getUserById,
   verifyCredentials,
+  registerReader,
   createSession,
   rotateRefreshToken,
   revokeSession,

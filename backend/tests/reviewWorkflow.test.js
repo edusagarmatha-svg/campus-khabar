@@ -185,9 +185,9 @@ test('submission stays invisible until an admin approves it', async () => {
   assert.ok(submitted.body.data.submitted_at);
 
   // Not in the public list, not reachable by slug.
-  const list = await request(app).get('/api/posts').expect(200);
+  const list = await request(app).get('/api/posts').set(authHeader(adminToken)).expect(200);
   assert.ok(!list.body.data.some((p) => p.id === draft.id));
-  await request(app).get(`/api/posts/${draft.slug}`).expect(404);
+  await request(app).get(`/api/posts/${draft.slug}`).set(authHeader(adminToken)).expect(404);
 
   const approved = await request(app)
     .post(`/api/posts/${draft.id}/approve`)
@@ -197,7 +197,7 @@ test('submission stays invisible until an admin approves it', async () => {
   assert.ok(approved.body.data.reviewed_at);
   assert.equal(approved.body.data.reviewed_by, (await whoIs(adminToken)).id);
 
-  const detail = await request(app).get(`/api/posts/${draft.slug}`).expect(200);
+  const detail = await request(app).get(`/api/posts/${draft.slug}`).set(authHeader(adminToken)).expect(200);
   assert.equal(detail.body.data.id, draft.id);
 });
 
@@ -234,7 +234,7 @@ test('requesting changes keeps content intact and lets the editor resubmit', asy
   assert.ok(returned.body.data.published_at === null || returned.body.data.published_at === undefined);
 
   // Still invisible to the public.
-  await request(app).get(`/api/posts/${draft.slug}`).expect(404);
+  await request(app).get(`/api/posts/${draft.slug}`).set(authHeader(adminToken)).expect(404);
 
   // The owner can see the feedback and edit the returned submission.
   const managed = await request(app)
@@ -332,7 +332,7 @@ test('published post stays live and unchanged while a revision is pending', asyn
   assert.equal(revision.post_id, published.id);
 
   // Public content unchanged while the revision awaits review.
-  const live = await request(app).get(`/api/posts/${published.slug}`).expect(200);
+  const live = await request(app).get(`/api/posts/${published.slug}`).set(authHeader(adminToken)).expect(200);
   assert.equal(live.body.data.title, published.title);
   assert.equal(live.body.data.summary, 'Live summary');
 
@@ -352,7 +352,7 @@ test('published post stays live and unchanged while a revision is pending', asyn
   assert.equal(applied.body.data.status, 'published');
   assert.deepEqual(applied.body.data.content, proposedContent);
 
-  const after = await request(app).get(`/api/posts/${published.slug}`).expect(200);
+  const after = await request(app).get(`/api/posts/${published.slug}`).set(authHeader(adminToken)).expect(200);
   assert.equal(after.body.data.title, 'Proposed title');
 });
 
@@ -383,7 +383,7 @@ test('revision changes requested: post untouched, editor edits and resubmits', a
   assert.equal(returned.body.data.review_feedback, 'Tighten the headline');
 
   // Published version still public with its original title.
-  const live = await request(app).get(`/api/posts/${published.slug}`).expect(200);
+  const live = await request(app).get(`/api/posts/${published.slug}`).set(authHeader(adminToken)).expect(200);
   assert.equal(live.body.data.title, published.title);
 
   const edited = await request(app)
@@ -552,11 +552,11 @@ test('public endpoints exclude every non-published workflow status', async () =>
     .send({ status: 'unpublished' })
     .expect(200);
 
-  const list = await request(app).get('/api/posts?limit=50').expect(200);
+  const list = await request(app).get('/api/posts?limit=50').set(authHeader(adminToken)).expect(200);
   const ids = list.body.data.map((p) => p.id);
   for (const hidden of [draft, submitted, returned, unpublished]) {
     assert.ok(!ids.includes(hidden.id), `post ${hidden.id} must not be public`);
-    await request(app).get(`/api/posts/${hidden.slug}`).expect(404);
+    await request(app).get(`/api/posts/${hidden.slug}`).set(authHeader(adminToken)).expect(404);
   }
 
   // Managed endpoints scope editors to their own content.

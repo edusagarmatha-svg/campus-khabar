@@ -132,7 +132,7 @@ test('public post list and detail include cover image metadata', async () => {
   createdPostIds.add(post.id);
 
   // list
-  const listRes = await request(app).get('/api/posts').expect(200);
+  const listRes = await request(app).get('/api/posts').set(authHeader(adminToken)).expect(200);
   const listed = listRes.body.data.find((p) => p.id === post.id);
   assert.ok(listed, 'post should be in public list');
   assert.ok(listed.cover_image, 'cover_image should be present');
@@ -142,7 +142,7 @@ test('public post list and detail include cover image metadata', async () => {
   assert.equal(listed.cover_image.height, 600);
 
   // detail
-  const detailRes = await request(app).get(`/api/posts/${post.slug}`).expect(200);
+  const detailRes = await request(app).get(`/api/posts/${post.slug}`).set(authHeader(adminToken)).expect(200);
   const detail = detailRes.body.data;
   assert.ok(detail.cover_image, 'cover_image should be present in detail');
   assert.equal(detail.cover_image.file_url, 'https://example.com/cover.jpg');
@@ -187,6 +187,6 @@ test('public post without cover has null cover_image', async () => {
   const post = postRes.body.data;
   createdPostIds.add(post.id);
 
-  const detailRes = await request(app).get(`/api/posts/${post.slug}`).expect(200);
+  const detailRes = await request(app).get(`/api/posts/${post.slug}`).set(authHeader(adminToken)).expect(200);
   assert.equal(detailRes.body.data.cover_image, null);
 });

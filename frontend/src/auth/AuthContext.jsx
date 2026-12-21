@@ -56,6 +56,21 @@ export function AuthProvider({ children }) {
     return data.user;
   }, [applySession]);
 
+  const register = useCallback(async (name, email, password) => {
+    const res = await apiFetch('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const err = new Error(data?.error?.message || 'Sign up failed');
+      err.status = res.status;
+      throw err;
+    }
+    applySession(data.accessToken, data.user);
+    return data.user;
+  }, [applySession]);
+
   const logout = useCallback(async () => {
     try {
       await apiFetch('/auth/logout', { method: 'POST' });
@@ -67,7 +82,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, refresh: bootstrap }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, refresh: bootstrap }}>
       {children}
     </AuthContext.Provider>
   );

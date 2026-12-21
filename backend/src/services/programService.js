@@ -7,6 +7,7 @@ const PROGRAM_SLUG_MAX = 160;
 const PROGRAM_CODE_MAX = 32;
 const PROGRAM_LEVEL_MAX = 32;
 const PROGRAM_TYPE_MAX = 64;
+const PROGRAM_FACULTY_MAX = 120;
 const SEMESTER_LABEL_MAX = 64;
 const SYLLABUS_TITLE_MAX = 255;
 
@@ -63,6 +64,18 @@ function normalizeProgramInput(input = {}) {
         throw httpError(400, 'INVALID_PROGRAM_LEVEL', `Program level must be at most ${PROGRAM_LEVEL_MAX} characters`);
       }
       out.level = level;
+    }
+  }
+
+  if (input.faculty !== undefined) {
+    if (input.faculty === null || String(input.faculty).trim() === '') {
+      out.faculty = null;
+    } else {
+      const faculty = String(input.faculty).trim();
+      if (faculty.length > PROGRAM_FACULTY_MAX) {
+        throw httpError(400, 'INVALID_PROGRAM_FACULTY', `Program faculty must be at most ${PROGRAM_FACULTY_MAX} characters`);
+      }
+      out.faculty = faculty;
     }
   }
 
@@ -214,6 +227,7 @@ async function createProgram(input) {
   const payload = {
     name: normalized.name,
     slug,
+    faculty: normalized.faculty === undefined ? null : normalized.faculty,
     code: normalized.code === undefined ? null : normalized.code,
     level: normalized.level === undefined ? null : normalized.level,
     program_type: normalized.program_type === undefined ? null : normalized.program_type,
@@ -240,6 +254,7 @@ function mergeProgramForUpdate(existing, normalized) {
   const merged = {
     name: normalized.name !== undefined ? normalized.name : existing.name,
     slug: normalized.slug !== undefined ? normalized.slug : existing.slug,
+    faculty: normalized.faculty !== undefined ? normalized.faculty : existing.faculty,
     code: normalized.code !== undefined ? normalized.code : existing.code,
     level: normalized.level !== undefined ? normalized.level : existing.level,
     program_type: normalized.program_type !== undefined ? normalized.program_type : existing.program_type,

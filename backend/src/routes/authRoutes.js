@@ -22,7 +22,14 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+const registerSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().max(255),
+  password: z.string().min(8).max(72),
+});
+
 router.post('/login', loginRateLimiter, validateBody(loginSchema), authController.login);
+router.post('/register', authRateLimiter, validateOrigin, validateBody(registerSchema), authController.register);
 router.post('/refresh', authRateLimiter, validateOrigin, authController.refresh);
 router.post('/logout', authRateLimiter, validateOrigin, authController.logout);
 router.get('/me', authRateLimiter, authenticate, authController.me);

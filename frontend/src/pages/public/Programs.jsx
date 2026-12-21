@@ -49,8 +49,9 @@ export default function Programs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [level, setLevel] = useState('all');
+  const [faculty, setFaculty] = useState('all');
   const [query, setQuery] = useState('');
-  const ref = useReveal(`programs-${loading}-${programs.length}-${level}-${query}`);
+  const ref = useReveal(`programs-${loading}-${programs.length}-${level}-${faculty}-${query}`);
 
   useEffect(() => {
     let active = true;
@@ -80,12 +81,23 @@ export default function Programs() {
       .map(([name, count]) => ({ name, count }));
   }, [programs]);
 
+  const faculties = useMemo(() => {
+    const counts = new Map();
+    programs.forEach((p) => {
+      const key = p.faculty || 'Unassigned';
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    return [...counts.entries()]
+      .sort((a, b) => {
+        if (a[0] === 'Unassigned') return 1;
+        if (b[0] === 'Unassigned') return -1;
+        return a[0].localeCompare(b[0]);
+      })
+      .map(([name, count]) => ({ name, count }));
+  }, [programs]);
+
   const totalSyllabi = useMemo(
     () => programs.reduce((sum, p) => sum + (Number(p.syllabus_count) || 0), 0),
-    [programs],
-  );
-  const withSyllabi = useMemo(
-    () => programs.filter((p) => (Number(p.syllabus_count) || 0) > 0).length,
     [programs],
   );
 
@@ -95,6 +107,7 @@ export default function Programs() {
       .map((p, i) => ({ p, i }))
       .filter(({ p }) => {
         if (level !== 'all' && (p.level || 'Other') !== level) return false;
+        if (faculty !== 'all' && (p.faculty || 'Unassigned') !== faculty) return false;
         if (term) {
           const hay = `${p.name || ''} ${p.code || ''}`.toLowerCase();
           if (!hay.includes(term)) return false;
@@ -108,12 +121,13 @@ export default function Programs() {
           a.i - b.i,
       )
       .map(({ p }) => p);
-  }, [programs, level, query]);
+  }, [programs, level, faculty, query]);
 
-  const filtered = level !== 'all' || query.trim() !== '';
+  const filtered = level !== 'all' || faculty !== 'all' || query.trim() !== '';
 
   function resetFilters() {
     setLevel('all');
+    setFaculty('all');
     setQuery('');
   }
 
@@ -146,8 +160,8 @@ export default function Programs() {
             Syllabi
           </h1>
           <p className="cat-prog-sub">
-            Browse every programme offered on campus. Open a programme to view and download its
-            semester-wise syllabus PDFs.
+            Browse every programme offered on campus by faculty and study level. Open a
+            programme to view and download its semester-wise syllabus PDFs.
           </p>
           <dl className="cat-prog-stats">
             <div>
@@ -163,8 +177,8 @@ export default function Programs() {
               <dd>{totalSyllabi}</dd>
             </div>
             <div>
-              <dt>With syllabi</dt>
-              <dd>{withSyllabi}</dd>
+              <dt>Faculties</dt>
+              <dd>{faculties.filter((f) => f.name !== 'Unassigned').length}</dd>
             </div>
           </dl>
         </div>
@@ -217,12 +231,39 @@ export default function Programs() {
                   </button>
                 ))}
               </div>
+              {faculties.length > 1 && (
+                <div className="cat-prog-faculties" role="group" aria-label="Filter programmes by faculty">
+                  <span className="cat-prog-filter-label">Faculty</span>
+                  <div className="cat-prog-levels">
+                    <button
+                      type="button"
+                      className={faculty === 'all' ? 'is-active' : ''}
+                      aria-pressed={faculty === 'all'}
+                      onClick={() => setFaculty('all')}
+                    >
+                      All faculties <span>{programs.length}</span>
+                    </button>
+                    {faculties.map((item) => (
+                      <button
+                        key={item.name}
+                        type="button"
+                        className={faculty === item.name ? 'is-active' : ''}
+                        aria-pressed={faculty === item.name}
+                        onClick={() => setFaculty(item.name)}
+                      >
+                        {item.name} <span>{item.count}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="cat-prog-count">
               <span>
                 Showing <strong>{visible.length}</strong> of {programs.length} programmes
-                {level !== 'all' && <> in {level}</>}
+                {level !== 'all' && <> at {level} level</>}
+                {faculty !== 'all' && <> in {faculty}</>}
                 {query.trim() && <> matching “{query.trim()}”</>}
               </span>
               {filtered && (
@@ -272,6 +313,7 @@ export default function Programs() {
                         </td>
                         <td className="cat-prog-name-cell">
                           <Link to={`/programs/${p.slug}`}>{p.name}</Link>
+                          {p.faculty && <span className="cat-prog-faculty">{p.faculty}</span>}
                         </td>
                         <td>
                           <Cell>{p.program_type}</Cell>

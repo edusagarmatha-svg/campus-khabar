@@ -12,6 +12,11 @@ export async function listPublicPosts(params = {}) {
   return apiJson(`/posts?${buildQuery(params)}`);
 }
 
+export async function getPublicPostFacets(params = {}) {
+  const data = await apiJson(`/posts/facets?${buildQuery(params)}`);
+  return data.data || { districts: [], places: [] };
+}
+
 export async function getPublicPost(slug) {
   const data = await apiJson(`/posts/${encodeURIComponent(slug)}`);
   return data.data;

@@ -111,7 +111,7 @@ test('admin can create and list categories; editor forbidden', async () => {
     .send({ name: 'Nope' })
     .expect(403);
 
-  const listRes = await request(app).get('/api/categories').expect(200);
+  const listRes = await request(app).get('/api/categories').set(authHeader(adminToken)).expect(200);
   assert.ok(Array.isArray(listRes.body.data));
   assert.ok(listRes.body.data.some((c) => c.id === cat.id));
 });
@@ -166,7 +166,7 @@ test('editor creates draft; not public; managed list shows it', async () => {
   assert.equal(post.author_id, editor.id);
 
   // not in public list
-  const publicRes = await request(app).get('/api/posts').expect(200);
+  const publicRes = await request(app).get('/api/posts').set(authHeader(adminToken)).expect(200);
   assert.ok(!publicRes.body.data.some((p) => p.id === post.id));
 
   // managed list
@@ -213,7 +213,7 @@ test('editor submission becomes public only after admin approval; admin unpublis
 
   // public visible
   const slug = pubRes.body.data.slug;
-  const detailRes = await request(app).get(`/api/posts/${slug}`).expect(200);
+  const detailRes = await request(app).get(`/api/posts/${slug}`).set(authHeader(adminToken)).expect(200);
   assert.equal(detailRes.body.data.id, postId);
 
   // unpublish (admin only)
@@ -223,7 +223,7 @@ test('editor submission becomes public only after admin approval; admin unpublis
     .send({ status: 'unpublished' })
     .expect(200);
 
-  await request(app).get(`/api/posts/${slug}`).expect(404);
+  await request(app).get(`/api/posts/${slug}`).set(authHeader(adminToken)).expect(404);
 });
 
 test('slug uniqueness appends suffix', async () => {
@@ -290,7 +290,7 @@ test('soft delete rewrites slug and removes from public', async () => {
   assert.notEqual(delRes.body.data.slug, originalSlug);
   assert.match(delRes.body.data.slug, /--deleted-/);
 
-  await request(app).get(`/api/posts/${originalSlug}`).expect(404);
+  await request(app).get(`/api/posts/${originalSlug}`).set(authHeader(adminToken)).expect(404);
 });
 
 test('editor cannot edit another editors post', async () => {
@@ -374,7 +374,7 @@ test('expired post excluded from public list', async () => {
   const post = postRes.body.data;
   createdPostIds.add(post.id);
 
-  const publicRes = await request(app).get('/api/posts').expect(200);
+  const publicRes = await request(app).get('/api/posts').set(authHeader(adminToken)).expect(200);
   assert.ok(!publicRes.body.data.some((p) => p.id === post.id));
 });
 

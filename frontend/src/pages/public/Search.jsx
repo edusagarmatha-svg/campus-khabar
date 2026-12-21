@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Seo from '../../components/public/Seo';
 import { absoluteUrl } from '../../config/site';
-import { listPublicPosts } from '../../api/posts';
+import { listPublicPosts, getPublicPostFacets } from '../../api/posts';
 import { listCategories } from '../../api/categories';
+import LocationFilter from '../../components/public/category/LocationFilter';
 import {
   ArrowRight,
   Breadcrumbs,
@@ -13,6 +14,7 @@ import {
   TYPE_TO_SLUG,
   dateParts,
   postCover,
+  postLocation,
   readingTime,
 } from '../../components/public/editorial';
 import useReveal from '../../hooks/useReveal';
@@ -47,18 +49,21 @@ export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams();
   const q = (searchParams.get('q') || '').trim();
   const section = searchParams.get('section') || 'all';
+  const district = (searchParams.get('district') || '').trim();
+  const place = (searchParams.get('place') || '').trim();
   const [draft, setDraft] = useState({ q, value: q });
   const [categories, setCategories] = useState([]);
+  const [facets, setFacets] = useState({ districts: [], places: [] });
   const [posts, setPosts] = useState([]);
-  const [pager, setPager] = useState({ key: `${q}|${section}`, page: 1 });
+  const pagerKey = `${q}|${section}|${district}|${place}`;
+  const [pager, setPager] = useState({ key: pagerKey, page: 1 });
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const input = draft.q === q ? draft.value : q;
   const setInput = (value) => setDraft({ q, value });
-  const pagerKey = `${q}|${section}`;
   const page = pager.key === pagerKey ? pager.page : 1;
   const setPage = (next) => setPager({ key: pagerKey, page: next });
-  const ref = useReveal(`search-${q}-${section}-${page}-${posts.length}`);
+  const ref = useReveal(`search-${pagerKey}-${page}-${posts.length}`);
 
   useEffect(() => {
     let active = true;
@@ -84,6 +89,26 @@ export default function Search() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await getPublicPostFacets({});
+        if (active) {
+          setFacets({
+            districts: res?.districts || [],
+            places: res?.places || [],
+          });
+        }
+      } catch {
+        if (active) setFacets({ districts: [], places: [] });
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!q) return undefined;
     let active = true;
     (async () => {
@@ -94,6 +119,8 @@ export default function Search() {
           page,
           limit: LIMIT,
           category: section !== 'all' ? section : undefined,
+          district: district || undefined,
+          place: place || undefined,
         });
         if (!active) return;
         setPosts(res.data || []);
@@ -109,7 +136,7 @@ export default function Search() {
     return () => {
       active = false;
     };
-  }, [q, page, section]);
+  }, [q, page, section, district, place]);
 
   const catBySlug = useMemo(
     () => Object.fromEntries(categories.map((c) => [c.slug, c])),
@@ -144,6 +171,17 @@ export default function Search() {
     const params = {};
     if (q) params.q = q;
     if (next !== 'all') params.section = next;
+    if (district) params.district = district;
+    if (place) params.place = place;
+    setSearchParams(params);
+  }
+
+  function handleLocation(next) {
+    const params = {};
+    if (q) params.q = q;
+    if (section !== 'all') params.section = section;
+    if (next.district) params.district = next.district;
+    if (next.place) params.place = next.place;
     setSearchParams(params);
   }
 
@@ -253,6 +291,13 @@ export default function Search() {
           </section>
         ) : (
           <>
+            <LocationFilter
+              districts={facets.districts}
+              places={facets.places}
+              district={district}
+              place={place}
+              onChange={handleLocation}
+            />
             <div className="cat-search-results-head" data-reveal>
               <div className="cat-search-results-title">
                 <span className="cat-overline">Search results</span>
@@ -353,6 +398,9 @@ export default function Search() {
                             <span className="cat-search-meta">
                               <span className="cat-search-tag">{sectionName}</span>
                               <span>{readingTime(post.content)}</span>
+                              {postLocation(post) && (
+                                <span className="post-loc">{postLocation(post)}</span>
+                              )}
                             </span>
                             <span className="cat-search-title">{post.title}</span>
                             {post.summary && (

@@ -20,6 +20,19 @@ import MediaPicker from '../components/media/MediaPicker';
 import StatusBadge from '../components/staff/StatusBadge';
 
 const EMPTY_DOC = { type: 'doc', content: [{ type: 'paragraph' }] };
+
+const NEPAL_DISTRICTS = [
+  'Achham', 'Arghakhanchi', 'Baglung', 'Baitadi', 'Bajhang', 'Bajura', 'Banke', 'Bara',
+  'Bardiya', 'Bhaktapur', 'Bhojpur', 'Chitwan', 'Dadeldhura', 'Dailekh', 'Dang', 'Darchula',
+  'Dhading', 'Dhankuta', 'Dhanusha', 'Dolakha', 'Dolpa', 'Doti', 'Gorkha', 'Gulmi', 'Humla',
+  'Ilam', 'Jajarkot', 'Jhapa', 'Jumla', 'Kailali', 'Kalikot', 'Kanchanpur', 'Kapilvastu',
+  'Kaski', 'Kathmandu', 'Kavrepalanchok', 'Khotang', 'Lalitpur', 'Lamjung', 'Mahottari',
+  'Makwanpur', 'Manang', 'Morang', 'Mugu', 'Mustang', 'Myagdi', 'Nawalpur', 'Nuwakot',
+  'Okhaldhunga', 'Palpa', 'Panchthar', 'Parasi', 'Parsa', 'Pyuthan', 'Ramechhap', 'Rasuwa',
+  'Rautahat', 'Rolpa', 'Rukum East', 'Rukum West', 'Rupandehi', 'Salyan', 'Sankhuwasabha',
+  'Saptari', 'Sarlahi', 'Sindhuli', 'Sindhupalchok', 'Siraha', 'Solukhumbu', 'Sunsari',
+  'Surkhet', 'Syangja', 'Tanahu', 'Taplejung', 'Terhathum', 'Udayapur',
+];
 const OPEN_REVISION_STATUSES = ['pending_review', 'changes_requested'];
 
 const ADMIN_STATUS_OPTIONS = [
@@ -47,6 +60,8 @@ export default function PostEditor() {
   const [excerpt, setExcerpt] = useState('');
   const [postType, setPostType] = useState('news');
   const [categoryId, setCategoryId] = useState('');
+  const [district, setDistrict] = useState('');
+  const [place, setPlace] = useState('');
   const [status, setStatus] = useState('draft');
   const [content, setContent] = useState(EMPTY_DOC);
   const [coverMediaId, setCoverMediaId] = useState('');
@@ -105,6 +120,8 @@ export default function PostEditor() {
         setExcerpt(source.summary || '');
         setPostType(source.post_type || 'news');
         setCategoryId(source.category_id ? String(source.category_id) : '');
+        setDistrict(source.district || '');
+        setPlace(source.place || '');
         setContent(source.content || EMPTY_DOC);
         setCoverMediaId(source.cover_media_id ? String(source.cover_media_id) : '');
         setAttachments(Array.isArray(source.attachments) ? source.attachments : []);
@@ -128,6 +145,8 @@ export default function PostEditor() {
       summary: excerpt || null,
       post_type: postType,
       category_id: categoryId ? Number(categoryId) : null,
+      district: district.trim() || null,
+      place: place.trim() || null,
       content,
       cover_media_id: coverMediaId ? Number(coverMediaId) : null,
       media,
@@ -319,6 +338,35 @@ export default function PostEditor() {
               </div>
             </label>
           )}
+        </div>
+
+        <div className="form-row">
+          <label>
+            District
+            <input
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              placeholder="e.g. Kathmandu"
+              list="nepal-districts"
+              maxLength={100}
+              disabled={locked}
+            />
+            <datalist id="nepal-districts">
+              {NEPAL_DISTRICTS.map((d) => (
+                <option key={d} value={d} />
+              ))}
+            </datalist>
+          </label>
+          <label>
+            Place / college
+            <input
+              value={place}
+              onChange={(e) => setPlace(e.target.value)}
+              placeholder="e.g. Nepal Commerce Campus"
+              maxLength={150}
+              disabled={locked}
+            />
+          </label>
         </div>
 
         <label>

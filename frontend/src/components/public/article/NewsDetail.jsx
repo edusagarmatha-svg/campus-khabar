@@ -12,6 +12,7 @@ import {
   coverAlt,
   formatDate,
   postCover,
+  postLocation,
   readingTime,
 } from '../editorial';
 import useReveal from '../../../hooks/useReveal';
@@ -49,6 +50,7 @@ export default function NewsDetail({ post, category, related }) {
               <Link to={`/category/${category?.slug || 'news'}`}>
                 {category?.name || 'News'}
               </Link>
+              {postLocation(post) && <span className="post-loc">{postLocation(post)}</span>}
             </div>
           </div>
 
