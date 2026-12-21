@@ -22,7 +22,7 @@ export default function FeatureDetail({ post, category, related }) {
     <article className="detail detail--feature" ref={ref}>
       <ReadingProgress tone="red" />
 
-      <header className="detail-feature-head container-narrow" data-reveal>
+      <header className="detail-feature-head container" data-reveal>
         <Breadcrumbs
           items={[
             { label: 'Home', to: '/' },
@@ -49,7 +49,7 @@ export default function FeatureDetail({ post, category, related }) {
         {post.cover_image?.alt_text && <figcaption>{post.cover_image.alt_text}</figcaption>}
       </figure>
 
-      <div className="container-narrow detail-feature-body" data-reveal>
+      <div className="container detail-feature-body" data-reveal>
         <TipTapRenderer content={post.content} />
         <AttachmentsSection attachments={post.attachments} />
         <div className="detail-feature-end">

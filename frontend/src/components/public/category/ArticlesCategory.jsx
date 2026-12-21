@@ -23,13 +23,14 @@ export default function ArticlesCategory({ category, posts, total, page, totalPa
         </div>
         <div className="cat-hero-veil" aria-hidden="true" />
         <div className="container">
-          <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Articles' }]} />
-          <div className="cat-art-rule" aria-hidden="true" />
+          <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Articles' }]} tone="dark" />
           <div className="cat-art-mast-row">
-            <span className="cat-art-issue">Campus Kabar · Essays &amp; opinion</span>
-            <span className="cat-art-issue">Issue 01</span>
+            <span>Campus Kabar · Essays &amp; opinion</span>
+            <span className="cat-art-issue--tag">Issue 01</span>
           </div>
+          <div className="cat-art-rule" aria-hidden="true" />
           <h1>Articles</h1>
+          <div className="cat-art-rule cat-art-rule--double" aria-hidden="true" />
           <p className="cat-art-sub">
             {category?.description ||
               'In-depth stories, student voices and considered opinion from the campus.'}
@@ -41,7 +42,6 @@ export default function ArticlesCategory({ category, posts, total, page, totalPa
             </span>
             <span>Edited by the campus desk</span>
           </div>
-          <div className="cat-art-rule cat-art-rule--double" aria-hidden="true" />
         </div>
       </header>
 
