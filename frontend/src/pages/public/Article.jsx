@@ -73,12 +73,7 @@ export default function Article() {
     (async () => {
       try {
         const res = await listPublicPosts({ category: catSlug, limit: 6 });
-        let items = (res?.data || []).filter((p) => p.id !== post.id);
-        if (items.length < 2) {
-          const all = await listPublicPosts({ limit: 6 });
-          const seen = new Set([post.id, ...items.map((p) => p.id)]);
-          items = [...items, ...(all?.data || []).filter((p) => !seen.has(p.id))];
-        }
+        const items = (res?.data || []).filter((p) => p.id !== post.id);
         if (active) setRelated(items.slice(0, 3));
       } catch {
         if (active) setRelated([]);

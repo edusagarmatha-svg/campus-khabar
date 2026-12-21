@@ -71,7 +71,7 @@ export default function AnnouncementDetail({ post, category, related }) {
           {post.cover_image?.alt_text && <figcaption>{post.cover_image.alt_text}</figcaption>}
         </figure>
 
-        <div className="container-narrow detail-ann-body" data-reveal>
+        <div className="container detail-ann-body" data-reveal>
           <TipTapRenderer content={post.content} />
           <AttachmentsSection attachments={post.attachments} />
         </div>

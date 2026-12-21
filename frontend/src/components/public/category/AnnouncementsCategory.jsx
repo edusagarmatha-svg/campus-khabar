@@ -7,28 +7,37 @@ import {
   dateParts,
   formatDate,
   postCover,
+  readingTime,
 } from '../editorial';
 import useReveal from '../../../hooks/useReveal';
 
+const DESK_LINKS = [
+  { label: 'Official notices', to: '/category/notices' },
+  { label: 'Programs & syllabi', to: '/programs' },
+  { label: 'Search the archive', to: '/search' },
+];
+
 export default function AnnouncementsCategory({ category, posts, total, page, totalPages, onPageChange }) {
   const ref = useReveal(`announcements-${posts.length}-${page}`);
-  const single = posts.length === 1;
+  const lead = posts[0];
+  const rest = posts.slice(1);
+  const count = String(total || posts.length).padStart(2, '0');
 
   return (
-    <div className="cat-ann" ref={ref}>
-      <header className="cat-ann-hero">
+    <div className="cat-bul" ref={ref}>
+      <header className="cat-bul-hero">
         <div className="cat-hero-media" aria-hidden="true">
           <img src={CATEGORY_IMAGES.announcements} alt="" />
         </div>
         <div className="cat-hero-veil" aria-hidden="true" />
-        <div className="container cat-ann-hero-inner">
-          <div className="cat-ann-hero-copy">
+        <div className="container cat-bul-hero-inner">
+          <div className="cat-bul-hero-copy">
             <Breadcrumbs
               items={[{ label: 'Home', to: '/' }, { label: 'Announcements' }]}
               tone="dark"
             />
-            <span className="cat-ann-eyebrow">
-              <span className="cat-ann-pulse" aria-hidden="true" />
+            <span className="cat-bul-eyebrow">
+              <span className="cat-bul-pulse" aria-hidden="true" />
               What&apos;s happening
             </span>
             <h1>Announcements</h1>
@@ -36,22 +45,35 @@ export default function AnnouncementsCategory({ category, posts, total, page, to
               {category?.description ||
                 'Time-sensitive campus announcements — admissions, events and deadlines.'}
             </p>
+            {lead?.published_at && (
+              <div className="cat-bul-dateline">
+                <span>
+                  Last posted{' '}
+                  {formatDate(lead.published_at, { day: 'numeric', month: 'long', year: 'numeric' })}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>Updated by the campus desk</span>
+              </div>
+            )}
           </div>
-          <div className="cat-ann-count">
-            <strong>{String(total || posts.length).padStart(2, '0')}</strong>
-            <span>{total === 1 ? 'live update' : 'live updates'}</span>
+          <div className="cat-bul-count">
+            <span className="cat-bul-count-label">On the board</span>
+            <strong>{count}</strong>
+            <span className="cat-bul-count-sub">
+              {count === '01' ? 'live update' : 'live updates'}
+            </span>
           </div>
         </div>
       </header>
 
-      <div className="container cat-ann-body">
+      <div className="container cat-bul-body">
         {posts.length === 0 ? (
-          <div className="cat-empty cat-empty--ann" data-reveal>
+          <div className="cat-empty cat-empty--articles" data-reveal>
             <span className="cat-empty-kicker">Announcements</span>
             <h2>Nothing announced yet.</h2>
             <p>
-              When the campus has an admission window, an event or a deadline to
-              share, it will appear here first.
+              When the campus has an admission window, an event or a deadline to share, it will
+              appear here first.
             </p>
             <div className="cat-empty-actions">
               <Link to="/category/notices" className="cat-btn cat-btn--red">
@@ -64,63 +86,137 @@ export default function AnnouncementsCategory({ category, posts, total, page, to
           </div>
         ) : (
           <>
-            <div className={`cat-ann-grid${single ? ' cat-ann-grid--single' : ''}`}>
-              {posts.map((post, i) => {
-                const d = dateParts(post.published_at);
-                return (
-                  <article
-                    key={post.id}
-                    className={`cat-ann-card${i === 0 ? ' cat-ann-card--lead' : ''}`}
-                    data-reveal
-                    style={{ '--reveal-delay': `${i * 80}ms` }}
-                  >
-                    <Link
-                      to={`/posts/${post.slug}`}
-                      className="cat-ann-media"
-                      tabIndex={-1}
-                      aria-hidden="true"
-                    >
-                      <img src={postCover(post, 'announcements')} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
-                    </Link>
-                    <div className="cat-ann-card-body">
-                      <span className="cat-ann-date">
-                        <strong>{d.day}</strong>
-                        <span>
-                          {d.month} {d.year}
+            {lead && (
+              <article className="cat-bul-lead" data-reveal>
+                <Link
+                  to={`/posts/${lead.slug}`}
+                  className="cat-bul-lead-media"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                >
+                  <img src={postCover(lead, 'announcements')} alt="" loading="eager" decoding="async" />
+                  <span className="cat-bul-lead-tag">Latest update</span>
+                  <span className="cat-bul-lead-date">
+                    <strong>{dateParts(lead.published_at).day}</strong>
+                    <span>
+                      {dateParts(lead.published_at).month} {dateParts(lead.published_at).year}
+                    </span>
+                  </span>
+                </Link>
+                <div className="cat-bul-lead-copy">
+                  <span className="cat-overline">Announcement</span>
+                  <h2>
+                    <Link to={`/posts/${lead.slug}`}>{lead.title}</Link>
+                  </h2>
+                  {lead.summary && <p className="cat-bul-lead-summary">{lead.summary}</p>}
+                  <div className="cat-bul-lead-meta">
+                    <time dateTime={lead.published_at}>
+                      {formatDate(lead.published_at, { day: 'numeric', month: 'long', year: 'numeric' })}
+                    </time>
+                    <span aria-hidden="true">·</span>
+                    <span>{readingTime(lead.content)}</span>
+                    {lead.expires_at && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="cat-bul-valid">
+                          Valid until{' '}
+                          {formatDate(lead.expires_at, {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                          })}
                         </span>
-                      </span>
-                      <div className="cat-ann-copy">
-                        <span className="cat-ann-tag">Announcement</span>
-                        <h2>
-                          <Link to={`/posts/${post.slug}`}>{post.title}</Link>
-                        </h2>
-                        {post.summary && <p>{post.summary}</p>}
-                        <div className="cat-ann-card-foot">
-                          <Link to={`/posts/${post.slug}`} className="cat-ann-read">
-                            See details <ArrowRight />
-                          </Link>
-                          <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            {posts.length < 3 && (
-              <div className="cat-ann-strip" data-reveal>
-                <div>
-                  <span className="cat-ann-strip-eyebrow">Stay in the loop</span>
-                  <h2>Never miss a campus update.</h2>
+                      </>
+                    )}
+                  </div>
+                  <div className="cat-bul-lead-foot">
+                    <Link to={`/posts/${lead.slug}`} className="cat-bul-lead-cta">
+                      Read the announcement <ArrowRight />
+                    </Link>
+                    <Link to="/category/notices" className="cat-bul-lead-link">
+                      Official notices <ArrowRight size={13} />
+                    </Link>
+                  </div>
                 </div>
-                <div className="cat-ann-strip-links">
-                  <Link to="/category/notices">Official notices</Link>
-                  <Link to="/programs">Programs &amp; syllabi</Link>
-                  <Link to="/search">Search everything</Link>
-                </div>
-              </div>
+              </article>
             )}
+
+            {rest.length > 0 && (
+              <section className="cat-bul-more" aria-label="More announcements">
+                <div className="cat-bul-more-head">
+                  <span className="cat-overline">Also on the board</span>
+                  <span className="cat-bul-more-count">
+                    {String(rest.length).padStart(2, '0')} more{' '}
+                    {rest.length === 1 ? 'update' : 'updates'}
+                  </span>
+                </div>
+                <div className="cat-bul-grid">
+                  {rest.map((post, i) => {
+                    const d = dateParts(post.published_at);
+                    return (
+                      <article
+                        key={post.id}
+                        className="cat-bul-card"
+                        data-reveal
+                        style={{ '--reveal-delay': `${Math.min(i, 4) * 60}ms` }}
+                      >
+                        <Link
+                          to={`/posts/${post.slug}`}
+                          className="cat-bul-card-media"
+                          tabIndex={-1}
+                          aria-hidden="true"
+                        >
+                          <img
+                            src={postCover(post, 'announcements')}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
+                          <span className="cat-bul-chip">
+                            <strong>{d.day}</strong> {d.month} {d.year}
+                          </span>
+                        </Link>
+                        <div className="cat-bul-card-body">
+                          <span className="cat-overline">Announcement</span>
+                          <h3>
+                            <Link to={`/posts/${post.slug}`}>{post.title}</Link>
+                          </h3>
+                          {post.summary && <p>{post.summary}</p>}
+                          <div className="cat-bul-card-foot">
+                            <Link to={`/posts/${post.slug}`} className="cat-bul-read">
+                              See details <ArrowRight />
+                            </Link>
+                            {post.expires_at && (
+                              <span className="cat-bul-until">
+                                Until{' '}
+                                {formatDate(post.expires_at, {
+                                  day: 'numeric',
+                                  month: 'short',
+                                })}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            <div className="cat-bul-strip" data-reveal>
+              <div>
+                <span className="cat-bul-strip-eyebrow">Stay in the loop</span>
+                <h2>Never miss a campus update.</h2>
+              </div>
+              <div className="cat-bul-strip-links">
+                {DESK_LINKS.map((link) => (
+                  <Link key={link.to} to={link.to}>
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </>
         )}
 
