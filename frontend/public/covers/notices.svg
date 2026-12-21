@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="">
+  <defs>
+    <linearGradient id="obg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a213e"/>
+      <stop offset=".6" stop-color="#143763"/>
+      <stop offset="1" stop-color="#1b457c"/>
+    </linearGradient>
+    <radialGradient id="oglow" cx=".1" cy=".1" r=".6">
+      <stop offset="0" stop-color="#e2384c" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#e2384c" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="ogrid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0 L0 0 L0 60" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#obg)"/>
+  <rect width="1200" height="800" fill="url(#oglow)"/>
+  <rect width="1200" height="800" fill="url(#ogrid)"/>
+  <circle cx="1010" cy="620" r="260" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="2"/>
+  <circle cx="1010" cy="620" r="180" fill="#ffffff" opacity=".05"/>
+
+  <g transform="rotate(-7 430 400)">
+    <rect x="220" y="190" width="400" height="470" rx="16" fill="#0d2748"/>
+    <rect x="240" y="165" width="400" height="470" rx="16" fill="#f4eee2"/>
+    <circle cx="440" cy="205" r="16" fill="#d1273a"/>
+    <rect x="285" y="260" width="220" height="18" rx="6" fill="#143763"/>
+    <g fill="#b9c2cf">
+      <rect x="285" y="315" width="310" height="10" rx="5"/>
+      <rect x="285" y="343" width="280" height="10" rx="5"/>
+      <rect x="285" y="371" width="310" height="10" rx="5"/>
+      <rect x="285" y="399" width="200" height="10" rx="5"/>
+      <rect x="285" y="445" width="310" height="10" rx="5"/>
+      <rect x="285" y="473" width="250" height="10" rx="5"/>
+    </g>
+  </g>
+
+  <g transform="rotate(4 700 380)">
+    <rect x="480" y="190" width="420" height="480" rx="16" fill="#fbf7ee"/>
+    <rect x="480" y="190" width="420" height="74" rx="16" fill="#d1273a"/>
+    <circle cx="690" cy="172" r="18" fill="#f7f1e6" stroke="#d1273a" stroke-width="8"/>
+    <rect x="530" y="318" width="190" height="16" rx="6" fill="#143763"/>
+    <g fill="#c3cbd6">
+      <rect x="530" y="366" width="320" height="10" rx="5"/>
+      <rect x="530" y="394" width="290" height="10" rx="5"/>
+      <rect x="530" y="422" width="320" height="10" rx="5"/>
+      <rect x="530" y="450" width="230" height="10" rx="5"/>
+      <rect x="530" y="506" width="320" height="10" rx="5"/>
+      <rect x="530" y="534" width="270" height="10" rx="5"/>
+      <rect x="530" y="562" width="190" height="10" rx="5"/>
+    </g>
+  </g>
+
+  <g transform="rotate(11 980 470)">
+    <rect x="880" y="250" width="280" height="360" rx="14" fill="#1d4a86"/>
+    <circle cx="1020" cy="282" r="14" fill="#e2384c"/>
+    <g fill="#ffffff" opacity=".65">
+      <rect x="915" y="320" width="210" height="9" rx="4"/>
+      <rect x="915" y="345" width="170" height="9" rx="4"/>
+      <rect x="915" y="370" width="210" height="9" rx="4"/>
+      <rect x="915" y="395" width="140" height="9" rx="4"/>
+    </g>
+  </g>
+</svg>

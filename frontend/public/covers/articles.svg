@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="">
+  <defs>
+    <linearGradient id="abg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1f3a"/>
+      <stop offset=".65" stop-color="#163a6b"/>
+      <stop offset="1" stop-color="#1d4a86"/>
+    </linearGradient>
+    <radialGradient id="aglow" cx=".15" cy=".85" r=".65">
+      <stop offset="0" stop-color="#e2384c" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#e2384c" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="alines" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M0 44 L44 0" stroke="#ffffff" stroke-opacity=".07" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#abg)"/>
+  <rect width="1200" height="800" fill="url(#aglow)"/>
+  <rect width="1200" height="800" fill="url(#alines)"/>
+  <circle cx="930" cy="170" r="230" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="2"/>
+  <circle cx="930" cy="170" r="150" fill="#ffffff" opacity=".05"/>
+  <!-- quote marks -->
+  <g fill="#f7f1e6" opacity=".22">
+    <path d="M250 170 h90 v90 q0 70 -70 90 l-14 -26 q34 -14 34 -44 h-40 z"/>
+    <path d="M390 170 h90 v90 q0 70 -70 90 l-14 -26 q34 -14 34 -44 h-40 z"/>
+  </g>
+  <!-- pen nib -->
+  <g transform="rotate(28 880 300)">
+    <path d="M880 170 L960 380 L880 480 L800 380 Z" fill="#e2384c"/>
+    <path d="M880 240 L880 400" stroke="#f7f1e6" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="880" cy="360" r="19" fill="#0b1f3a"/>
+  </g>
+  <!-- open book -->
+  <path d="M220 540 C360 470 490 475 600 530 L600 675 C490 620 360 620 220 695 Z" fill="#f7f1e6"/>
+  <path d="M600 530 C710 475 840 470 980 540 L980 695 C840 620 710 620 600 675 Z" fill="#e9dfcd"/>
+  <path d="M600 530 L600 675" stroke="#c9bda7" stroke-width="6"/>
+  <g stroke="#b6a992" stroke-width="8" stroke-linecap="round" fill="none">
+    <path d="M280 590 C370 550 460 552 540 585"/>
+    <path d="M280 628 C370 588 460 590 540 623"/>
+    <path d="M660 585 C740 552 830 550 920 590"/>
+    <path d="M660 623 C740 590 830 588 920 628"/>
+  </g>
+  <path d="M872 508 l-10 148 l34 -26 l30 30 l8 -152 z" fill="#d1273a"/>
+</svg>
