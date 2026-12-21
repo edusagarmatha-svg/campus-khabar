@@ -59,6 +59,21 @@
   --focus-ring: 0 0 0 3px rgba(180, 35, 47, 0.16);
 }
 
+/* Public site — editorial redesign tokens (extends the base palette) */
+:root {
+  --color-ink: #0b1f3a;
+  --color-ink-deep: #071527;
+  --color-navy: #143a6b;
+  --color-cream: #f6f1e8;
+  --color-cream-deep: #ece4d5;
+  --color-accent-bright: #e2384c;
+  --shadow-card: 0 1px 2px rgba(7, 21, 39, 0.06), 0 14px 32px -18px rgba(7, 21, 39, 0.28);
+  --shadow-float: 0 24px 48px -24px rgba(7, 21, 39, 0.45);
+  --radius-lg: 14px;
+  --radius-xl: 22px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 * {
   box-sizing: border-box;
 }

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="">
+  <defs>
+    <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#06152b"/>
+      <stop offset=".55" stop-color="#0f2c55"/>
+      <stop offset="1" stop-color="#1f4c86"/>
+    </linearGradient>
+    <radialGradient id="hsun" cx=".78" cy=".34" r=".3">
+      <stop offset="0" stop-color="#e2384c" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#e2384c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hmtn1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c5c99"/>
+      <stop offset="1" stop-color="#1a3f72"/>
+    </linearGradient>
+    <linearGradient id="hmtn2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#163560"/>
+      <stop offset="1" stop-color="#0b2244"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#hsky)"/>
+  <rect width="1600" height="900" fill="url(#hsun)"/>
+  <circle cx="1240" cy="300" r="120" fill="#e2384c"/>
+  <circle cx="1240" cy="300" r="190" fill="none" stroke="#e2384c" stroke-opacity=".35" stroke-width="3"/>
+
+  <g fill="#ffffff" opacity=".55">
+    <circle cx="180" cy="120" r="2.4"/>
+    <circle cx="360" cy="80" r="1.8"/>
+    <circle cx="520" cy="170" r="2"/>
+    <circle cx="760" cy="90" r="2.6"/>
+    <circle cx="960" cy="150" r="1.8"/>
+    <circle cx="1440" cy="110" r="2.2"/>
+    <circle cx="1040" cy="60" r="1.8"/>
+  </g>
+
+  <!-- mountains -->
+  <path d="M0 640 L260 380 L420 520 L640 310 L860 540 L1040 400 L1240 560 L1440 420 L1600 560 L1600 900 L0 900 Z" fill="url(#hmtn1)"/>
+  <path d="M260 380 L320 442 L288 454 L258 430 L228 460 L200 442 Z" fill="#e9f0fa" opacity=".85"/>
+  <path d="M640 310 L710 378 L676 390 L642 364 L606 394 L578 374 Z" fill="#e9f0fa" opacity=".85"/>
+  <path d="M1440 420 L1492 464 L1462 476 L1438 456 L1410 474 L1392 462 Z" fill="#e9f0fa" opacity=".7"/>
+  <path d="M0 720 L300 560 L560 680 L820 580 L1120 700 L1360 610 L1600 700 L1600 900 L0 900 Z" fill="url(#hmtn2)"/>
+
+  <!-- birds -->
+  <g fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round">
+    <path d="M430 250 q16 -18 32 0 q16 -18 32 0"/>
+    <path d="M540 200 q12 -14 24 0 q12 -14 24 0"/>
+    <path d="M900 230 q14 -15 28 0 q14 -15 28 0"/>
+  </g>
+
+  <!-- campus buildings -->
+  <g>
+    <!-- main hall -->
+    <rect x="520" y="640" width="360" height="180" fill="#0a1d37"/>
+    <polygon points="480,640 700,540 920,640" fill="#0d2545"/>
+    <rect x="660" y="470" width="80" height="90" fill="#0d2545"/>
+    <polygon points="640,470 700,420 760,470" fill="#d1273a"/>
+    <g fill="#f4c86a">
+      <rect x="560" y="680" width="34" height="44" rx="3"/>
+      <rect x="628" y="680" width="34" height="44" rx="3"/>
+      <rect x="696" y="680" width="34" height="44" rx="3"/>
+      <rect x="764" y="680" width="34" height="44" rx="3"/>
+      <rect x="560" y="750" width="34" height="44" rx="3"/>
+      <rect x="628" y="750" width="34" height="44" rx="3"/>
+      <rect x="764" y="750" width="34" height="44" rx="3"/>
+    </g>
+    <rect x="696" y="748" width="36" height="72" fill="#d1273a"/>
+    <!-- wing left -->
+    <rect x="300" y="700" width="230" height="120" fill="#0c2244"/>
+    <rect x="330" y="726" width="30" height="38" fill="#f4c86a" opacity=".9"/>
+    <rect x="394" y="726" width="30" height="38" fill="#f4c86a" opacity=".9"/>
+    <rect x="458" y="726" width="30" height="38" fill="#f4c86a" opacity=".9"/>
+    <!-- wing right -->
+    <rect x="870" y="690" width="250" height="130" fill="#0c2244"/>
+    <rect x="900" y="720" width="30" height="40" fill="#f4c86a" opacity=".9"/>
+    <rect x="964" y="720" width="30" height="40" fill="#f4c86a" opacity=".9"/>
+    <rect x="1028" y="720" width="30" height="40" fill="#f4c86a" opacity=".9"/>
+    <!-- flag -->
+    <path d="M1220 820 L1220 660" stroke="#e9f0fa" stroke-width="6"/>
+    <path d="M1224 662 L1300 686 L1224 712 Z" fill="#d1273a"/>
+    <!-- trees -->
+    <g fill="#0a1c35">
+      <circle cx="220" cy="770" r="56"/>
+      <circle cx="166" cy="800" r="40"/>
+      <circle cx="1190" cy="780" r="52"/>
+      <circle cx="1250" cy="806" r="38"/>
+    </g>
+    <rect x="0" y="820" width="1600" height="80" fill="#071527"/>
+  </g>
+</svg>
