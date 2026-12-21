@@ -272,25 +272,33 @@ async function main() {
   return { imported, skipped, failed, unmatched };
 }
 
-main()
-  .then(({ imported, skipped, failed, unmatched }) => {
-    log(`done: ${imported} imported, ${skipped} already present, ${failed.length} failed`);
+async function run() {
+  const stats = await main();
 
-    if (unmatched.length > 0) {
-      log(`unmatched programs (add them in admin first, then re-run): ${unmatched.join('; ')}`);
+  log(`done: ${stats.imported} imported, ${stats.skipped} already present, ${stats.failed.length} failed`);
+
+  if (stats.unmatched.length > 0) {
+    log(`unmatched programs (add them in admin first, then re-run): ${stats.unmatched.join('; ')}`);
+  }
+
+  if (stats.failed.length > 0) {
+    for (const failure of stats.failed) {
+      console.error(`[syllabi-import] unresolved: ${failure.program} / ${failure.semester} ${failure.url} (${failure.reason})`);
     }
+    log('re-run the script to retry the failures; imported rows are skipped');
+  }
 
-    if (failed.length > 0) {
-      for (const failure of failed) {
-        console.error(`[syllabi-import] unresolved: ${failure.program} / ${failure.semester} ${failure.url} (${failure.reason})`);
-      }
-      log('re-run the script to retry the failures; imported rows are skipped');
-    }
+  return stats;
+}
 
-    return db.destroy().then(() => process.exit(failed.length > 0 || unmatched.length > 0 ? 1 : 0));
-  })
-  .catch(async (error) => {
-    console.error(`[syllabi-import] aborted: ${error.message}`);
-    await db.destroy().catch(() => {});
-    process.exit(1);
-  });
+if (require.main === module) {
+  run()
+    .then(({ failed, unmatched }) => db.destroy().then(() => process.exit(failed.length > 0 || unmatched.length > 0 ? 1 : 0)))
+    .catch(async (error) => {
+      console.error(`[syllabi-import] aborted: ${error.message}`);
+      await db.destroy().catch(() => {});
+      process.exit(1);
+    });
+}
+
+module.exports = { run };

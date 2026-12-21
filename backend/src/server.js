@@ -85,4 +85,28 @@ server.listen(env.port, () => {
     .catch((error) => {
       console.error(`[server] temporary upload cleanup failed: ${error.message}`);
     });
+
+  // One-shot operational scripts that must run inside this container because
+  // they write to the mounted media volume (a pre-deploy job has no volume).
+  // Set RUN_ONCE_SCRIPT to a key below, redeploy, then unset the variable.
+  // The scripts are idempotent, so a restart while the variable is still set
+  // is harmless.
+  const bootTasks = {
+    'import-tudoms-syllabi': './scripts/import-tudoms-syllabi',
+  };
+  const bootTask = bootTasks[process.env.RUN_ONCE_SCRIPT];
+
+  if (bootTask) {
+    require(bootTask)
+      .run()
+      .then((stats) => {
+        console.log(
+          `[server] boot task ${process.env.RUN_ONCE_SCRIPT} finished: ` +
+            `${stats.imported} imported, ${stats.skipped} skipped, ${stats.failed.length} failed`,
+        );
+      })
+      .catch((error) => {
+        console.error(`[server] boot task ${process.env.RUN_ONCE_SCRIPT} failed: ${error.message}`);
+      });
+  }
 });
