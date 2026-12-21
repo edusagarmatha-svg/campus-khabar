@@ -37,11 +37,13 @@ export async function registerMedia(payload) {
 const MEDIA_LIMITS = {
   image: 5 * 1024 * 1024,
   video: 100 * 1024 * 1024,
+  document: 10 * 1024 * 1024,
 };
 
 const ALLOWED_MIME = {
   image: ['image/jpeg', 'image/png', 'image/webp'],
   video: ['video/mp4', 'video/webm'],
+  document: ['application/pdf'],
 };
 
 export function validateMediaFile(file, mediaType) {

@@ -39,6 +39,9 @@ export default function AppShell() {
           <NavLink to="/admin/media" className={navClass}>
             Media
           </NavLink>
+          <NavLink to="/admin/programs" className={navClass}>
+            Programs
+          </NavLink>
           {isAdmin && (
             <NavLink to="/admin/staff" className={navClass}>
               Staff
