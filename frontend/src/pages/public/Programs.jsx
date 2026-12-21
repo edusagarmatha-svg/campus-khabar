@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Seo from '../../components/public/Seo';
 import { absoluteUrl } from '../../config/site';
 import { listPublicPrograms } from '../../api/programs';
-import { ArrowRight, Breadcrumbs } from '../../components/public/editorial';
+import { Breadcrumbs } from '../../components/public/editorial';
 import useReveal from '../../hooks/useReveal';
 
 const LEVEL_ORDER = ['Bachelor', 'Master', 'PGD', 'MPhil', 'PhD'];
@@ -13,13 +13,26 @@ function levelRank(level) {
   return i === -1 ? 99 : i;
 }
 
-function DocIcon() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-      <path d="M14 3v5h5" />
-    </svg>
-  );
+function formatDate(value) {
+  if (!value) return null;
+  const s = String(value).slice(0, 10);
+  const d = new Date(`${s}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return s;
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+function formatDuration(program) {
+  const years = Number(program.duration_years);
+  if (!years) return null;
+  return `${years} ${years === 1 ? 'year' : 'years'}`;
+}
+
+function statusLabel(status) {
+  return status === 'phased_out' ? 'Phased out' : 'Active';
+}
+
+function Cell({ children }) {
+  return children ? <>{children}</> : <span className="cat-prog-dash">—</span>;
 }
 
 function SearchIcon() {
@@ -82,7 +95,10 @@ export default function Programs() {
       .map((p, i) => ({ p, i }))
       .filter(({ p }) => {
         if (level !== 'all' && (p.level || 'Other') !== level) return false;
-        if (term && !String(p.name || '').toLowerCase().includes(term)) return false;
+        if (term) {
+          const hay = `${p.name || ''} ${p.code || ''}`.toLowerCase();
+          if (!hay.includes(term)) return false;
+        }
         return true;
       })
       .sort(
@@ -226,40 +242,65 @@ export default function Programs() {
                 </button>
               </div>
             ) : (
-              <div className="cat-prog-grid">
-                {visible.map((p, i) => {
-                  const count = Number(p.syllabus_count) || 0;
-                  return (
-                    <Link
-                      key={p.id}
-                      to={`/programs/${p.slug}`}
-                      className={`cat-prog-card${count > 0 ? ' cat-prog-card--ready' : ''}`}
-                      data-reveal
-                      style={{ '--reveal-delay': `${Math.min(i, 7) * 45}ms` }}
-                    >
-                      <span className="cat-prog-card-top">
-                        <span className="cat-prog-level">{p.level || 'Programme'}</span>
-                        {p.status === 'phased_out' && (
-                          <span className="cat-prog-status">Phased out</span>
-                        )}
-                      </span>
-                      <span className="cat-prog-name">{p.name}</span>
-                      <span className="cat-prog-card-foot">
-                        {count > 0 ? (
-                          <span className="cat-prog-pdf">
-                            <DocIcon />
-                            {count} syllabus PDF{count === 1 ? '' : 's'}
+              <div className="cat-prog-table-wrap" data-reveal>
+                <table className="cat-prog-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Level</th>
+                      <th scope="col">Code</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">PType</th>
+                      <th scope="col">DType</th>
+                      <th scope="col">Duration</th>
+                      <th scope="col">Start</th>
+                      <th scope="col">End</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visible.map((p) => (
+                      <tr key={p.id}>
+                        <td>
+                          {p.level ? (
+                            <span className="cat-prog-level">{p.level}</span>
+                          ) : (
+                            <span className="cat-prog-dash">—</span>
+                          )}
+                        </td>
+                        <td className="cat-prog-code">
+                          <Cell>{p.code}</Cell>
+                        </td>
+                        <td className="cat-prog-name-cell">
+                          <Link to={`/programs/${p.slug}`}>{p.name}</Link>
+                        </td>
+                        <td>
+                          <Cell>{p.program_type}</Cell>
+                        </td>
+                        <td>
+                          <Cell>{p.duration_type}</Cell>
+                        </td>
+                        <td className="cat-prog-nowrap">
+                          <Cell>{formatDuration(p)}</Cell>
+                        </td>
+                        <td className="cat-prog-nowrap">
+                          <Cell>{formatDate(p.start_date)}</Cell>
+                        </td>
+                        <td className="cat-prog-nowrap">
+                          <Cell>{formatDate(p.end_date)}</Cell>
+                        </td>
+                        <td>
+                          <span
+                            className={`cat-prog-pill${
+                              p.status === 'phased_out' ? ' cat-prog-pill--out' : ' cat-prog-pill--active'
+                            }`}
+                          >
+                            {statusLabel(p.status)}
                           </span>
-                        ) : (
-                          <span className="cat-prog-soon">Syllabi not uploaded yet</span>
-                        )}
-                        <span className="cat-prog-go" aria-hidden="true">
-                          <ArrowRight size={15} />
-                        </span>
-                      </span>
-                    </Link>
-                  );
-                })}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
 
