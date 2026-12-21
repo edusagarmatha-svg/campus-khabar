@@ -10,6 +10,19 @@ import {
 } from '../editorial';
 import useReveal from '../../../hooks/useReveal';
 
+function todayLine() {
+  try {
+    return new Date().toLocaleDateString('en-GB', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  } catch {
+    return '';
+  }
+}
+
 export default function NewsCategory({ category, posts, total, page, totalPages, onPageChange }) {
   const ref = useReveal(`news-${posts.length}-${page}`);
   const lead = posts[0];
@@ -34,6 +47,22 @@ export default function NewsCategory({ category, posts, total, page, totalPages,
               {category?.description ||
                 'Campus news and updates, reported as they happen.'}
             </p>
+            <div className="cat-news-dateline">
+              <span>{todayLine()}</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {String(total || posts.length).padStart(2, '0')}{' '}
+                {total === 1 ? 'story' : 'stories'} on file
+              </span>
+              {lead?.published_at && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Latest filed {formatDate(lead.published_at)}
+                  </span>
+                </>
+              )}
+            </div>
           </div>
           <div className="cat-news-stamp" aria-label="News desk summary">
             <span className="cat-news-stamp-label">Campus desk</span>
@@ -46,6 +75,18 @@ export default function NewsCategory({ category, posts, total, page, totalPages,
             )}
           </div>
         </div>
+        {lead && (
+          <div className="container cat-news-ticker">
+            <span className="cat-news-ticker-label">
+              <span className="cat-news-ticker-dot" aria-hidden="true" />
+              Latest
+            </span>
+            <Link to={`/posts/${lead.slug}`} className="cat-news-ticker-title">
+              {lead.title}
+            </Link>
+            <time dateTime={lead.published_at}>{formatDate(lead.published_at)}</time>
+          </div>
+        )}
       </header>
 
       <div className="container cat-news-body">
