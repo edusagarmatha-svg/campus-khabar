@@ -244,8 +244,21 @@ export default function Home() {
       )}
 
       {categories.length > 0 && (
-        <section className="home-cats" aria-label="Browse by category">
+        <section className="home-cats" aria-labelledby="categories-heading">
           <div className="container">
+            <div className="home-cats-head" data-reveal>
+              <div>
+                <span className="home-eyebrow">Browse the site</span>
+                <h2 id="categories-heading" className="home-title">
+                  Explore by Category
+                </h2>
+              </div>
+              <p className="home-cats-note">
+                Campus news and updates, in-depth stories, official notices and
+                time-sensitive announcements — pick a section to start reading.
+              </p>
+            </div>
+
             <div className="home-cat-grid">
               {categories.map((cat, i) => {
                 const count = categoryCounts[cat.id] || 0;
@@ -257,22 +270,28 @@ export default function Home() {
                     data-reveal
                     style={{ '--reveal-delay': `${i * 70}ms` }}
                   >
-                    <img
-                      className="home-cat-img"
-                      src={CATEGORY_COVERS[cat.slug] || FALLBACK_COVER}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <span className="home-cat-shade" aria-hidden="true" />
-                    <span className="home-cat-body">
-                      <span className="home-cat-count">
-                        {count} {count === 1 ? 'story' : 'stories'}
+                    <span className="home-cat-media">
+                      <img
+                        className="home-cat-img"
+                        src={CATEGORY_COVERS[cat.slug] || FALLBACK_COVER}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span className="home-cat-index" aria-hidden="true">
+                        {String(i + 1).padStart(2, '0')}
                       </span>
+                    </span>
+                    <span className="home-cat-body">
                       <span className="home-cat-name">{cat.name}</span>
                       {cat.description && <span className="home-cat-desc">{cat.description}</span>}
-                      <span className="home-cat-go">
-                        Browse <ArrowRight />
+                      <span className="home-cat-foot">
+                        <span className="home-cat-count">
+                          {count} {count === 1 ? 'story' : 'stories'}
+                        </span>
+                        <span className="home-cat-go" aria-hidden="true">
+                          <ArrowRight />
+                        </span>
                       </span>
                     </span>
                   </Link>
@@ -440,6 +459,81 @@ export default function Home() {
         </section>
       )}
 
+      <section className="home-about" id="about" aria-labelledby="about-heading">
+        <div className="container home-about-grid">
+          <div className="home-about-copy" data-reveal>
+            <span className="home-eyebrow">About Campus Kabar</span>
+            <h2 id="about-heading" className="home-title">
+              The campus, in one clear voice.
+            </h2>
+            <p className="home-about-lead">
+              Campus Kabar is the digital newsroom for our campus community —
+              reporting the stories that matter, publishing official notices,
+              and keeping every program and syllabus within easy reach.
+            </p>
+            <p className="home-about-text">
+              Everything lives in one place, arranged in four clear sections:
+              news, articles, notices and announcements. Whether you are a
+              student checking an update or a staff member sharing one, the
+              desk is built to be read fast and trusted every day.
+            </p>
+            <ul className="home-about-points">
+              <li>
+                <span>01</span> Stories and student voices, reported
+              </li>
+              <li>
+                <span>02</span> Official notices and announcements, verified
+              </li>
+              <li>
+                <span>03</span> Programs and syllabi, organised
+              </li>
+            </ul>
+            <div className="home-about-stats">
+              <div>
+                <strong>{categories.length}</strong>
+                <span>Sections</span>
+              </div>
+              <div>
+                <strong>{posts.length}</strong>
+                <span>Published stories</span>
+              </div>
+              <div>
+                <strong>{programs.length}</strong>
+                <span>Programs</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="home-about-visual" data-reveal style={{ '--reveal-delay': '120ms' }}>
+            <div className="home-about-frame">
+              <img
+                className="home-about-art--main"
+                src="/covers/announcements.svg"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <img
+              className="home-about-art--sub"
+              src="/covers/news.svg"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="home-about-chip">
+              <span className="home-about-chip-dot" aria-hidden="true" />
+              <div>
+                <strong>Campus Kabar</strong>
+                <span>
+                  {programs.length} programs · {totalSyllabi} syllabus PDFs
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {programs.length > 0 && (
         <section className="home-programs" aria-labelledby="programs-heading">
           <img
@@ -497,6 +591,29 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <section className="home-cta" aria-labelledby="cta-heading">
+        <div className="container">
+          <div className="home-cta-card" data-reveal>
+            <div className="home-cta-copy">
+              <span className="home-cta-eyebrow">Campus Kabar community</span>
+              <h2 id="cta-heading">Have something the campus should know?</h2>
+              <p>
+                Share a story, notice or announcement with the desk — or search
+                the archive for everything we have published so far.
+              </p>
+            </div>
+            <div className="home-cta-actions">
+              <Link to="/login" className="home-cta-primary">
+                Staff login <ArrowRight />
+              </Link>
+              <Link to="/search" className="home-cta-secondary">
+                Search the archive
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
