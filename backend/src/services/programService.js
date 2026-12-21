@@ -163,6 +163,7 @@ function toPublicProgram(row, { syllabusCount } = {}) {
 async function attachSyllabusCounts(rows) {
   if (!rows.length) return [];
   const counts = await db('syllabi')
+    .select('program_id')
     .whereIn('program_id', rows.map((r) => r.id))
     .count({ total: '*' })
     .groupBy('program_id');

@@ -156,7 +156,39 @@ async function importItem(program, semesterLabel, urlPath, sortOrder) {
     .first();
 
   if (existing) {
-    return 'skipped';
+    // A row whose file never reached the volume (for example an import run
+    // outside the service, where the volume is not mounted) is stale: drop
+    // it and its media row so the PDF is fetched again.
+    const media = existing.media_id
+      ? await db('media').where({ id: existing.media_id }).first()
+      : null;
+
+    const filePresent =
+      media &&
+      media.storage_provider === storageService.STORAGE_PROVIDER &&
+      (await storageService.exists(media.storage_key));
+
+    if (filePresent || (media && media.storage_provider !== storageService.STORAGE_PROVIDER)) {
+      return 'skipped';
+    }
+
+    await db('syllabi').where({ id: existing.id }).delete();
+
+    if (existing.media_id) {
+      // The media row can be shared by other syllabi rows; only remove it
+      // once nothing references it anymore.
+      const refs = await db('syllabi').where({ media_id: existing.media_id }).count({ total: '*' }).first();
+      if (Number(refs.total) === 0) {
+        try {
+          await db('media').where({ id: existing.media_id }).delete();
+        } catch {
+          // Referenced elsewhere (e.g. a post); the row stays, which is safe.
+        }
+      }
+      log(`  ${semesterLabel}: replaced stale row (file missing on volume)`);
+    } else {
+      log(`  ${semesterLabel}: replaced empty row`);
+    }
   }
 
   const url = urlPath.startsWith('http') ? urlPath : `${SOURCE_HOST}${urlPath}`;
