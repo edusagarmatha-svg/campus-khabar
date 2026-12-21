@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Breadcrumbs,
+  CATEGORY_IMAGES,
   CategoryPagination,
   dateParts,
   formatDate,
@@ -20,8 +21,12 @@ export default function NoticesCategory({ category, posts, total, page, totalPag
   return (
     <div className="cat-notices" ref={ref}>
       <header className="cat-notice-mast">
+        <div className="cat-hero-media" aria-hidden="true">
+          <img src={CATEGORY_IMAGES.notices} alt="" />
+        </div>
+        <div className="cat-hero-veil" aria-hidden="true" />
         <div className="container cat-notice-mast-inner">
-          <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Notices' }]} />
+          <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Notices' }]} tone="dark" />
           <div className="cat-notice-title-row">
             <div>
               <span className="cat-notice-eyebrow">Official register</span>

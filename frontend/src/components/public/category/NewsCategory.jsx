@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Breadcrumbs,
+  CATEGORY_IMAGES,
   CategoryPagination,
   formatDate,
   postCover,
@@ -17,9 +18,13 @@ export default function NewsCategory({ category, posts, total, page, totalPages,
   return (
     <div className="cat-news" ref={ref}>
       <header className="cat-news-mast">
+        <div className="cat-hero-media" aria-hidden="true">
+          <img src={CATEGORY_IMAGES.news} alt="" />
+        </div>
+        <div className="cat-hero-veil" aria-hidden="true" />
         <div className="container cat-news-mast-inner">
           <div className="cat-news-mast-copy">
-            <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'News' }]} />
+            <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'News' }]} tone="dark" />
             <span className="cat-news-eyebrow">
               <span className="cat-news-pulse" aria-hidden="true" />
               The newsroom

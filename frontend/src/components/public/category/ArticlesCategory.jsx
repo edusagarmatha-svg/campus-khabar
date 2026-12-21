@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Breadcrumbs,
+  CATEGORY_IMAGES,
   CategoryPagination,
   formatDate,
   postCover,
@@ -17,6 +18,10 @@ export default function ArticlesCategory({ category, posts, total, page, totalPa
   return (
     <div className="cat-articles" ref={ref}>
       <header className="cat-art-mast">
+        <div className="cat-hero-media" aria-hidden="true">
+          <img src={CATEGORY_IMAGES.articles} alt="" />
+        </div>
+        <div className="cat-hero-veil" aria-hidden="true" />
         <div className="container">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Articles' }]} />
           <div className="cat-art-rule" aria-hidden="true" />

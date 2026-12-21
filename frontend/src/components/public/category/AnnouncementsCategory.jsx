@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Breadcrumbs,
+  CATEGORY_IMAGES,
   CategoryPagination,
   dateParts,
   formatDate,
@@ -16,6 +17,10 @@ export default function AnnouncementsCategory({ category, posts, total, page, to
   return (
     <div className="cat-ann" ref={ref}>
       <header className="cat-ann-hero">
+        <div className="cat-hero-media" aria-hidden="true">
+          <img src={CATEGORY_IMAGES.announcements} alt="" />
+        </div>
+        <div className="cat-hero-veil" aria-hidden="true" />
         <div className="container cat-ann-hero-inner">
           <div className="cat-ann-hero-copy">
             <Breadcrumbs
