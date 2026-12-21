@@ -229,18 +229,16 @@ export default function Home() {
         <HeroSlider slides={heroSlides} />
       ) : (
         <section className="home-hero">
-          <div className="container">
-            <div className="hero-fallback">
-              <span className="hero-kicker">
-                <span className="hero-kicker-dot" aria-hidden="true" />
-                Campus Kabar
-              </span>
-              <h1>Academic news, updates &amp; information</h1>
-              <p>Stories will appear here as soon as they are published.</p>
-              <Link to="/programs" className="hero-cta">
-                Browse programs <ArrowRight />
-              </Link>
-            </div>
+          <div className="hero-fallback">
+            <span className="hero-kicker">
+              <span className="hero-kicker-dot" aria-hidden="true" />
+              Campus Kabar
+            </span>
+            <h1>Academic news, updates &amp; information</h1>
+            <p>Stories will appear here as soon as they are published.</p>
+            <Link to="/programs" className="hero-cta">
+              Browse programs <ArrowRight />
+            </Link>
           </div>
         </section>
       )}

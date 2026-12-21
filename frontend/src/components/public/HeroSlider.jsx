@@ -77,114 +77,117 @@ export default function HeroSlider({ slides }) {
       aria-label="Top stories"
       onKeyDown={handleKeyDown}
     >
-      <div className="container">
-        <div
-          className={`hero-slider${paused ? ' is-paused' : ''}`}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocusCapture={() => setPaused(true)}
-          onBlurCapture={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false);
-          }}
-          onTouchStart={(e) => {
-            touchX.current = e.touches[0].clientX;
-          }}
-          onTouchEnd={(e) => {
-            if (touchX.current === null) return;
-            const dx = e.changedTouches[0].clientX - touchX.current;
-            if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1);
-            touchX.current = null;
-          }}
-        >
-          <article key={slide.id} className="hero-slide">
-            <div className="hero-slide-copy">
-              <span className="hero-kicker">
-                <span className="hero-kicker-dot" aria-hidden="true" />
-                {slide.kicker}
-                {slide.dateLabel && (
-                  <span className="hero-kicker-date">{slide.dateLabel}</span>
-                )}
-              </span>
+      <div
+        className={`hero-slider${paused ? ' is-paused' : ''}`}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false);
+        }}
+        onTouchStart={(e) => {
+          touchX.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          if (touchX.current === null) return;
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1);
+          touchX.current = null;
+        }}
+      >
+        <article key={slide.id} className="hero-slide">
+          <div className="hero-slide-copy">
+            <span className="hero-kicker">
+              <span className="hero-kicker-dot" aria-hidden="true" />
+              {slide.kicker}
+              {slide.dateLabel && (
+                <span className="hero-kicker-date">{slide.dateLabel}</span>
+              )}
+            </span>
 
-              <h1 className="hero-slide-title">
-                <Link to={`/posts/${slide.slug}`}>{slide.title}</Link>
-              </h1>
+            <h1 className="hero-slide-title">
+              <Link to={`/posts/${slide.slug}`}>{slide.title}</Link>
+            </h1>
 
-              {slide.summary && <p className="hero-slide-summary">{slide.summary}</p>}
+            {slide.summary && <p className="hero-slide-summary">{slide.summary}</p>}
 
-              <div className="hero-slide-actions">
-                <Link to={`/posts/${slide.slug}`} className="hero-cta">
-                  Read story <ArrowIcon />
-                </Link>
-                {count > 1 && (
-                  <span className="hero-slide-count" aria-hidden="true">
-                    {position} <span>/ {total}</span>
-                  </span>
-                )}
-              </div>
+            <div className="hero-slide-actions">
+              <Link to={`/posts/${slide.slug}`} className="hero-cta">
+                Read story <ArrowIcon />
+              </Link>
+              {count > 1 && (
+                <span className="hero-slide-count" aria-hidden="true">
+                  {position} <span>/ {total}</span>
+                </span>
+              )}
             </div>
+          </div>
 
-            <Link
-              to={`/posts/${slide.slug}`}
-              className="hero-slide-media"
-              tabIndex={-1}
+          <Link
+            to={`/posts/${slide.slug}`}
+            className="hero-slide-media"
+            tabIndex={-1}
+            aria-hidden="true"
+          >
+            <span
+              className="hero-slide-bg"
+              style={{ backgroundImage: `url("${slide.image}")` }}
               aria-hidden="true"
-            >
-              <img
-                src={slide.image}
-                alt=""
-                loading="eager"
-                fetchPriority={current === 0 ? 'high' : 'auto'}
-                decoding="async"
-              />
-            </Link>
-          </article>
+            />
+            <img
+              src={slide.image}
+              alt=""
+              loading="eager"
+              fetchPriority={current === 0 ? 'high' : 'auto'}
+              decoding="async"
+            />
+          </Link>
+        </article>
 
-          {count > 1 && (
-            <div className="hero-controls">
-              <div className="hero-dots" role="group" aria-label="Choose a story">
-                {slides.map((s, i) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className={`hero-dot${i === current ? ' is-active' : ''}`}
-                    aria-label={`Show story ${i + 1} of ${count}: ${s.title}`}
-                    aria-current={i === current ? 'true' : undefined}
-                    onClick={() => setIndex(i)}
-                  />
-                ))}
-              </div>
-
-              <div className="hero-nav">
+        {count > 1 && (
+          <div className="hero-controls">
+            <div className="hero-dots" role="group" aria-label="Choose a story">
+              {slides.map((s, i) => (
                 <button
+                  key={s.id}
                   type="button"
-                  className="hero-arrow"
-                  onClick={() => go(-1)}
-                  aria-label="Previous story"
-                >
-                  <ArrowIcon direction="left" />
-                </button>
-                <button
-                  type="button"
-                  className="hero-arrow"
-                  onClick={() => go(1)}
-                  aria-label="Next story"
-                >
-                  <ArrowIcon />
-                </button>
-              </div>
+                  className={`hero-dot${i === current ? ' is-active' : ''}`}
+                  aria-label={`Show story ${i + 1} of ${count}: ${s.title}`}
+                  aria-current={i === current ? 'true' : undefined}
+                  onClick={() => setIndex(i)}
+                />
+              ))}
             </div>
-          )}
 
-          {count > 1 && (
-            <div className="hero-progress" aria-hidden="true">
-              <span
-                key={current}
-                style={{ animationDuration: `${AUTOPLAY_MS}ms` }}
-              />
+            <div className="hero-nav">
+              <button
+                type="button"
+                className="hero-arrow"
+                onClick={() => go(-1)}
+                aria-label="Previous story"
+              >
+                <ArrowIcon direction="left" />
+              </button>
+              <button
+                type="button"
+                className="hero-arrow"
+                onClick={() => go(1)}
+                aria-label="Next story"
+              >
+                <ArrowIcon />
+              </button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
+
+        {count > 1 && (
+          <div className="hero-progress" aria-hidden="true">
+            <span
+              key={current}
+              style={{ animationDuration: `${AUTOPLAY_MS}ms` }}
+            />
+          </div>
+        )}
       </div>
     </section>
   );
