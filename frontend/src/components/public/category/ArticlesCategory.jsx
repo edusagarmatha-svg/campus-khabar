@@ -65,74 +65,131 @@ export default function ArticlesCategory({ category, posts, total, page, totalPa
           </div>
         ) : (
           <>
-            <article className="cat-art-feature" data-reveal>
+            <article className="art-cover" data-reveal>
               <Link
                 to={`/posts/${lead.slug}`}
-                className="cat-art-feature-media"
+                className="art-cover-media"
                 tabIndex={-1}
                 aria-hidden="true"
               >
-                <img src={postCover(lead, 'articles')} alt="" loading="eager" decoding="async" />
-                <span className="cat-art-number">01</span>
+                <img
+                  src={postCover(lead, 'articles')}
+                  alt=""
+                  loading="eager"
+                  decoding="async"
+                />
+                <span className="art-cover-tag">Cover essay</span>
               </Link>
-              <div className="cat-art-feature-copy">
-                <span className="cat-art-kicker">Essay</span>
+              <div className="art-cover-copy">
+                <span className="cat-overline">Essay of the issue</span>
                 <h2>
                   <Link to={`/posts/${lead.slug}`}>{lead.title}</Link>
                 </h2>
-                {lead.summary && <p className="cat-art-deck">{lead.summary}</p>}
-                <div className="cat-art-byline">
-                  <time dateTime={lead.published_at}>{formatDate(lead.published_at)}</time>
-                  <span aria-hidden="true">·</span>
-                  <span>{readingTime(lead.content)}</span>
+                {lead.summary && <p className="art-cover-deck">{lead.summary}</p>}
+                <div className="art-cover-foot">
+                  <span className="art-cover-meta">
+                    <time dateTime={lead.published_at}>
+                      {formatDate(lead.published_at, {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })}
+                    </time>
+                    <span aria-hidden="true">·</span>
+                    <span>{readingTime(lead.content)}</span>
+                  </span>
+                  <Link to={`/posts/${lead.slug}`} className="art-cover-read">
+                    Read the essay <ArrowRight />
+                  </Link>
                 </div>
-                <Link to={`/posts/${lead.slug}`} className="cat-art-read">
-                  Read the essay <ArrowRight />
-                </Link>
               </div>
             </article>
 
-            {rest.length > 0 ? (
-              <div className="cat-art-grid">
-                {rest.map((post, i) => (
-                  <article
-                    key={post.id}
-                    className="cat-art-card"
-                    data-reveal
-                    style={{ '--reveal-delay': `${i * 80}ms` }}
-                  >
-                    <span className="cat-art-card-number" aria-hidden="true">
-                      {String(i + 2).padStart(2, '0')}
-                    </span>
-                    <span className="cat-art-kicker">Essay</span>
-                    <h3>
-                      <Link to={`/posts/${post.slug}`}>{post.title}</Link>
-                    </h3>
-                    {post.summary && <p>{post.summary}</p>}
-                    <div className="cat-art-byline">
-                      <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>
-                      <span aria-hidden="true">·</span>
-                      <span>{readingTime(post.content)}</span>
-                    </div>
-                    <Link to={`/posts/${post.slug}`} className="cat-art-read">
-                      Read <ArrowRight />
-                    </Link>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="cat-art-prompt" data-reveal>
-                <span className="cat-art-kicker">Next issue</span>
-                <h2>The next essay is being written.</h2>
+            {rest.length > 0 && (
+              <section className="art-index" aria-label="More essays in this issue">
+                <div className="art-index-head">
+                  <span className="cat-overline">In this issue</span>
+                  <span className="art-index-count">
+                    {String(rest.length).padStart(2, '0')} more{' '}
+                    {rest.length === 1 ? 'piece' : 'pieces'}
+                  </span>
+                </div>
+                <ol className="art-index-list">
+                  {rest.map((post, i) => (
+                    <li
+                      key={post.id}
+                      className="art-index-item"
+                      data-reveal
+                      style={{ '--reveal-delay': `${60 + i * 60}ms` }}
+                    >
+                      <span className="art-index-number" aria-hidden="true">
+                        {String(i + 2).padStart(2, '0')}
+                      </span>
+                      <div className="art-index-copy">
+                        <span className="cat-overline">Essay</span>
+                        <h3>
+                          <Link to={`/posts/${post.slug}`}>{post.title}</Link>
+                        </h3>
+                        {post.summary && <p>{post.summary}</p>}
+                        <div className="art-index-meta">
+                          <time dateTime={post.published_at}>
+                            {formatDate(post.published_at, {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </time>
+                          <span aria-hidden="true">·</span>
+                          <span>{readingTime(post.content)}</span>
+                          <Link to={`/posts/${post.slug}`} className="art-index-read">
+                            Read <ArrowRight />
+                          </Link>
+                        </div>
+                      </div>
+                      <Link
+                        to={`/posts/${post.slug}`}
+                        className="art-index-media"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                      >
+                        <img
+                          src={postCover(post, 'articles')}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            <div className="art-foot">
+              <div className="news-aside-card" data-reveal>
+                <span className="cat-overline cat-overline--light">From the essays desk</span>
+                <h2>Long reads, filed when they are ready.</h2>
                 <p>
-                  Articles publish when a story deserves more room than a
-                  headline. In the meantime, the newsroom is still filing.
+                  Essays and opinion take the time a story deserves — reported,
+                  argued and edited before they reach these pages.
                 </p>
-                <Link to="/category/news" className="cat-art-read">
-                  Read the news <ArrowRight />
+                <Link to="/category/news" className="news-aside-link">
+                  Catch up on the news <ArrowRight />
                 </Link>
               </div>
-            )}
+
+              <article className="news-tip" data-reveal>
+                <span className="cat-overline">Have a story to tell?</span>
+                <h3>The essays desk reads every pitch.</h3>
+                <p>
+                  Students and staff can pitch a long read — interviews,
+                  investigations and campus issues welcome.
+                </p>
+                <Link to="/login" className="news-tip-link">
+                  Staff login <ArrowRight />
+                </Link>
+              </article>
+            </div>
           </>
         )}
 
