@@ -411,7 +411,9 @@ function parseDate(value) {
 // Shared public filters: only approved, published posts are readable. Drafts,
 // submissions awaiting review, returned submissions and unpublished posts never
 // match these filters.
-async function applyPublicFilters(query, filters = {}) {
+// Kept synchronous: Knex query builders are thenables, so returning one from
+// an async function and awaiting it would execute the query early.
+function applyPublicFilters(query, filters = {}) {
   query = query
     .where({ status: 'published' })
     .whereNull('deleted_at')
@@ -425,9 +427,9 @@ async function applyPublicFilters(query, filters = {}) {
     if (Number.isInteger(cat) && cat > 0) {
       query = query.where({ category_id: cat });
     } else {
-      const category = await db('categories').where({ slug: String(filters.category) }).first();
-      if (category) query = query.where({ category_id: category.id });
-      else query = query.whereRaw('1 = 0');
+      query = query.whereIn('category_id', function subquery() {
+        this.select('id').from('categories').where('slug', String(filters.category));
+      });
     }
   }
   if (filters.featured !== undefined) {
@@ -449,7 +451,7 @@ async function applyPublicFilters(query, filters = {}) {
 }
 
 async function getPublicFacets(filters = {}) {
-  const query = await applyPublicFilters(db('posts'), {
+  const query = applyPublicFilters(db('posts'), {
     post_type: filters.post_type,
     category: filters.category,
   });
@@ -503,7 +505,7 @@ async function listPublicPosts(filters = {}, pagination = {}, options = {}) {
   const limit = Math.min(50, Math.max(1, Number(pagination.limit) || 20));
   const offset = (page - 1) * limit;
 
-  const query = await applyPublicFilters(db('posts'), filters);
+  const query = applyPublicFilters(db('posts'), filters);
 
   const countQuery = query.clone().clearSelect().count({ total: '*' }).first();
   const { total } = await countQuery;

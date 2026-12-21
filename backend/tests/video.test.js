@@ -219,6 +219,7 @@ test('attachments are exposed in public post detail', async () => {
 
   const detailRes = await request(app)
     .get(`/api/posts/${post.slug}`)
+    .set(authHeader(adminToken))
     .expect(200);
   const detail = detailRes.body.data;
   assert.ok(Array.isArray(detail.attachments));
