@@ -473,7 +473,8 @@
 
 .detail-news-layout {
   display: grid;
-  grid-template-columns: minmax(0, 780px) 300px;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  max-width: 1360px;
   justify-content: center;
   gap: clamp(28px, 4vw, 60px);
   align-items: start;
@@ -1292,14 +1293,14 @@
   }
 
   .detail-news-story {
-    max-width: 780px;
+    max-width: 920px;
     margin: 0 auto;
     width: 100%;
   }
 
   .detail-news-rail {
     position: static;
-    max-width: 780px;
+    max-width: 920px;
     margin: 0 auto;
     width: 100%;
   }
