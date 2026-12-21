@@ -6,6 +6,7 @@ import './styles/public.css'
 import './styles/home.css'
 import './styles/category.css'
 import './styles/detail.css'
+import './styles/pages.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(

@@ -57,12 +57,11 @@ function SearchIcon() {
   );
 }
 
-function StaffIcon() {
+function LockIcon() {
   return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-      <path d="m10 17 5-5-5-5" />
-      <path d="M15 12H3" />
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </svg>
   );
 }
@@ -171,6 +170,11 @@ export default function PublicLayout() {
             <Link to="/category/announcements">Announcements</Link>
             <Link to="/programs">Syllabus</Link>
           </nav>
+
+          <Link to="/login" className="top-bar-admin">
+            <LockIcon />
+            Admin Login
+          </Link>
         </div>
       </div>
 
@@ -221,15 +225,6 @@ export default function PublicLayout() {
               title="Search"
             >
               <SearchIcon />
-            </Link>
-            <Link
-              to="/login"
-              className="site-staff-link"
-              aria-label="Staff login"
-              title="Staff login"
-            >
-              <StaffIcon />
-              <span className="site-staff-label">Staff</span>
             </Link>
           </div>
 
