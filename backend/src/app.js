@@ -11,6 +11,7 @@ const { isHttpError } = require('./utils/errors');
 const authRoutes = require('./routes/authRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const postRoutes = require('./routes/postRoutes');
+const programRoutes = require('./routes/programRoutes');
 const postRevisionRoutes = require('./routes/postRevisionRoutes');
 const mediaRoutes = require('./routes/mediaRoutes');
 const userRoutes = require('./routes/userRoutes');
@@ -96,6 +97,7 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/posts', postRoutes);
+app.use('/api/programs', programRoutes);
 app.use('/api/post-revisions', postRevisionRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/users', userRoutes);

@@ -87,6 +87,9 @@ export default function PublicLayout() {
                 {c.name}
               </Link>
             ))}
+            <Link to="/programs" className={location.pathname === '/programs' ? 'active' : ''} onClick={() => setMenuOpen(false)}>
+              Programs
+            </Link>
             <Link to="/search" className={location.pathname === '/search' ? 'active' : ''} onClick={() => setMenuOpen(false)}>
               Search
             </Link>

@@ -127,11 +127,16 @@ async function getMediaReferences(mediaId) {
     .where({ media_id: mediaId })
     .count({ total: '*' })
     .first();
+  const syllabusCount = await db('syllabi')
+    .where({ media_id: mediaId })
+    .count({ total: '*' })
+    .first();
   return {
     cover: Number(coverCount.total) || 0,
     usage: Number(usageCount.total) || 0,
     revision_cover: Number(revisionCoverCount.total) || 0,
     revision_usage: Number(revisionUsageCount.total) || 0,
+    syllabus: Number(syllabusCount.total) || 0,
   };
 }
 
@@ -143,7 +148,13 @@ async function deleteMedia(user, id) {
   }
 
   const refs = await getMediaReferences(media.id);
-  if (refs.cover > 0 || refs.usage > 0 || refs.revision_cover > 0 || refs.revision_usage > 0) {
+  if (
+    refs.cover > 0 ||
+    refs.usage > 0 ||
+    refs.revision_cover > 0 ||
+    refs.revision_usage > 0 ||
+    refs.syllabus > 0
+  ) {
     throw httpError(
       409,
       'MEDIA_IN_USE',

@@ -22,7 +22,7 @@ function isoDate(value) {
 async function getPublicSitemapEntries() {
   const now = new Date();
 
-  const [posts, categories] = await Promise.all([
+  const [posts, categories, programs] = await Promise.all([
     db('posts')
       .select('slug', 'updated_at', 'published_at')
       .where({ status: 'published' })
@@ -37,6 +37,11 @@ async function getPublicSitemapEntries() {
       .where({ is_active: true })
       .orderBy('sort_order', 'asc')
       .orderBy('name', 'asc'),
+    db('programs')
+      .select('updated_at')
+      .where({ status: 'active' })
+      .orderBy('updated_at', 'desc')
+      .first(),
   ]);
 
   const entries = [
@@ -52,6 +57,12 @@ async function getPublicSitemapEntries() {
       changefreq: 'weekly',
       priority: '0.7',
     })),
+    {
+      loc: absoluteUrl('/programs'),
+      lastmod: isoDate(programs?.updated_at),
+      changefreq: 'weekly',
+      priority: '0.6',
+    },
     ...posts.map((post) => ({
       loc: absoluteUrl(`/posts/${encodeURIComponent(post.slug)}`),
       lastmod: isoDate(post.updated_at || post.published_at),

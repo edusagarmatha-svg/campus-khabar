@@ -11,12 +11,15 @@ import PostsList from './pages/PostsList';
 import ReviewQueue from './pages/ReviewQueue';
 import PostEditor from './pages/PostEditor';
 import MediaLibrary from './pages/MediaLibrary';
+import Programs from './pages/Programs';
+import ProgramSyllabi from './pages/ProgramSyllabi';
 import Staff from './pages/Staff';
 import Home from './pages/public/Home';
 import LegacyEditRedirect from './components/public/LegacyEditRedirect';
 import Category from './pages/public/Category';
 import Article from './pages/public/Article';
 import Search from './pages/public/Search';
+import ProgramsPage from './pages/public/Programs';
 
 export default function App() {
   return (
@@ -29,6 +32,7 @@ export default function App() {
             <Route path="/category/:slug" element={<Category />} />
             <Route path="/posts/:slug" element={<Article />} />
             <Route path="/search" element={<Search />} />
+            <Route path="/programs" element={<ProgramsPage />} />
           </Route>
 
           {/* Staff auth */}
@@ -57,6 +61,8 @@ export default function App() {
               }
             />
             <Route path="media" element={<MediaLibrary />} />
+            <Route path="programs" element={<Programs />} />
+            <Route path="programs/:id/syllabi" element={<ProgramSyllabi />} />
             <Route
               path="staff"
               element={
