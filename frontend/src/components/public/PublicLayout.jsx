@@ -200,17 +200,7 @@ export default function PublicLayout() {
                 Logout
               </button>
             </>
-          ) : (
-            <>
-              <Link to="/login" className="top-bar-admin">
-                <LockIcon />
-                Login
-              </Link>
-              <Link to="/signup" className="top-bar-signup">
-                Sign up
-              </Link>
-            </>
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -262,6 +252,12 @@ export default function PublicLayout() {
             >
               <SearchIcon />
             </Link>
+            {!user && (
+              <Link to="/login" className="site-login-btn">
+                <LockIcon />
+                Login
+              </Link>
+            )}
           </div>
 
           <button
@@ -327,10 +323,7 @@ export default function PublicLayout() {
                   </button>
                 </>
               ) : (
-                <>
-                  <Link to="/signup">Create account</Link>
-                  <Link to="/login">Admin login</Link>
-                </>
+                <Link to="/login">Login</Link>
               )}
             </div>
           </div>

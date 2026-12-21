@@ -1,95 +1,38 @@
-import { useEffect, useRef, useState } from 'react';
-
-let scriptPromise = null;
-
-function loadGoogleScript() {
-  if (window.google?.accounts?.id) return Promise.resolve(true);
-  if (!scriptPromise) {
-    scriptPromise = new Promise((resolve) => {
-      const existing = document.querySelector('script[data-google-gis]');
-      if (existing) {
-        existing.addEventListener(
-          'load',
-          () => resolve(Boolean(window.google?.accounts?.id)),
-          { once: true },
-        );
-        existing.addEventListener('error', () => resolve(false), { once: true });
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.defer = true;
-      script.dataset.googleGis = 'true';
-      script.onload = () => resolve(Boolean(window.google?.accounts?.id));
-      script.onerror = () => resolve(false);
-      document.head.appendChild(script);
-    });
-  }
-  return scriptPromise;
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
+    </svg>
+  );
 }
 
-export default function GoogleAuthButton({ onCredential, text = 'continue_with' }) {
-  const containerRef = useRef(null);
-  const callbackRef = useRef(onCredential);
-  const [clientId, setClientId] = useState('');
-
-  useEffect(() => {
-    callbackRef.current = onCredential;
-  }, [onCredential]);
-
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const res = await fetch('/api/auth/config', {
-          headers: { Accept: 'application/json' },
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!active || !data?.googleClientId) return;
-        const loaded = await loadGoogleScript();
-        if (!active || !loaded) return;
-        setClientId(data.googleClientId);
-      } catch {
-        // Google sign-in is not set up, or the script could not load.
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!clientId || !containerRef.current || !window.google?.accounts?.id) return;
-    window.google.accounts.id.initialize({
-      client_id: clientId,
-      callback: (response) => {
-        if (response?.credential) {
-          callbackRef.current?.(response.credential);
-        }
-      },
-    });
-    const width = Math.min(400, Math.max(220, containerRef.current.offsetWidth || 320));
-    window.google.accounts.id.renderButton(containerRef.current, {
-      type: 'standard',
-      theme: 'outline',
-      size: 'large',
-      shape: 'pill',
-      text,
-      logo_alignment: 'left',
-      width,
-    });
-  }, [clientId, text]);
-
-  if (!clientId) return null;
-
+export default function GoogleAuthButton({
+  label = 'Continue with Google',
+  onUnavailable,
+}) {
   return (
-    <div className="google-auth">
-      <div className="auth-divider">
-        <span>or</span>
-      </div>
-      <div className="google-auth-btn" ref={containerRef} />
-    </div>
+    <button
+      type="button"
+      className="google-btn"
+      onClick={() => onUnavailable?.()}
+    >
+      <GoogleIcon />
+      <span>{label}</span>
+    </button>
   );
 }

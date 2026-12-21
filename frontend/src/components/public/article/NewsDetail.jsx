@@ -77,8 +77,8 @@ export default function NewsDetail({ post, category, related }) {
           {post.is_preview && (
             <PreviewGate
               compact
-              title="Show more — this is a preview"
-              copy="Login or create a free account to read the full story and open attachments."
+              title="Login to read the full story"
+              copy="Guests see only a short preview. Login to read the full story and open attachments."
               loginLabel="Login to read more"
             />
           )}

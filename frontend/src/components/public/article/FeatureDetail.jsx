@@ -63,8 +63,8 @@ export default function FeatureDetail({ post, category, related }) {
         {post.is_preview && (
           <PreviewGate
             compact
-            title="Show more — this is a preview"
-            copy="Login or create a free account to read the full essay and open attachments."
+            title="Login to read the full essay"
+            copy="Guests see only a short preview. Login to read the full essay and open attachments."
             loginLabel="Login to read more"
           />
         )}

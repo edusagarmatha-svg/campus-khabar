@@ -422,7 +422,10 @@ export default function Search() {
 
                 {isGuest ? (
                   total > posts.length ? (
-                    <PreviewGate shown={posts.length} total={total} noun="results" />
+                    <PreviewGate
+                      title="Login to see all search results"
+                      copy="Guests see only the first few results. Login to search and open the full archive."
+                    />
                   ) : null
                 ) : (
                   <CategoryPagination

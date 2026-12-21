@@ -188,7 +188,7 @@ export default function Programs() {
                   <td>{p.program_type || '—'}</td>
                   <td>
                     {p.duration_years
-                      ? `${p.duration_years} yr${p.duration_years > 1 ? 's' : ''}${p.duration_type ? ` (${p.duration_type})` : ''}`
+                      ? `${p.duration_years} ${p.duration_type === 'semester' ? 'sem' : 'yr'}${p.duration_years > 1 ? 's' : ''}${p.duration_type ? ` (${p.duration_type})` : ''}`
                       : '—'}
                   </td>
                   <td>{statusBadge(p.status)}</td>

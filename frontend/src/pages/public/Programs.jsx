@@ -23,9 +23,15 @@ function formatDate(value) {
 }
 
 function formatDuration(program) {
-  const years = Number(program.duration_years);
-  if (!years) return null;
-  return `${years} ${years === 1 ? 'year' : 'years'}`;
+  const value = Number(program.duration_years);
+  if (!value) return null;
+  const unit = program.duration_type === 'semester' ? 'semester' : 'year';
+  return `${value} ${unit}${value === 1 ? '' : 's'}`;
+}
+
+function formatDurationType(value) {
+  if (!value) return null;
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 function statusLabel(status) {
@@ -329,7 +335,7 @@ export default function Programs() {
                           <Cell>{p.program_type}</Cell>
                         </td>
                         <td>
-                          <Cell>{p.duration_type}</Cell>
+                          <Cell>{formatDurationType(p.duration_type)}</Cell>
                         </td>
                         <td className="cat-prog-nowrap">
                           <Cell>{formatDuration(p)}</Cell>
@@ -358,9 +364,8 @@ export default function Programs() {
 
             {locked && (
               <PreviewGate
-                shown={programs.length}
-                total={total}
-                noun="programmes"
+                title="Login to see all programmes"
+                copy="Guests see only the first programmes. Login to view every programme and its syllabus."
               />
             )}
 

@@ -27,6 +27,12 @@ const PREVIEW_NOUNS = {
   notices: 'notices',
   announcements: 'announcements',
 };
+const PREVIEW_TITLES = {
+  news: 'Login to see latest stories',
+  articles: 'Login to see latest articles',
+  notices: 'Login to see latest notices',
+  announcements: 'Login to see latest announcements',
+};
 const LIMIT = 12;
 
 export default function Category() {
@@ -142,12 +148,12 @@ export default function Category() {
   };
 
   const name = category?.name || slug;
+  const previewNoun = PREVIEW_NOUNS[slug] || 'posts';
   const previewGate =
     isGuest && total > posts.length ? (
       <PreviewGate
-        shown={posts.length}
-        total={total}
-        noun={PREVIEW_NOUNS[slug] || 'posts'}
+        title={PREVIEW_TITLES[slug] || `Login to see latest ${previewNoun}`}
+        copy={`Guests see only a short preview. Login to read every ${previewNoun} in full.`}
       />
     ) : null;
   const locationBar = showLocation ? (

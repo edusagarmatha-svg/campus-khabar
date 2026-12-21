@@ -102,7 +102,9 @@ export default function ProgramDetail() {
                 <div>
                   <dt>Duration</dt>
                   <dd>
-                    {program.duration_years} year{program.duration_years > 1 ? 's' : ''}
+                    {program.duration_years}{' '}
+                    {program.duration_type === 'semester' ? 'semester' : 'year'}
+                    {program.duration_years > 1 ? 's' : ''}
                     {program.duration_type ? ` (${program.duration_type})` : ''}
                   </dd>
                 </div>
@@ -166,16 +168,8 @@ export default function ProgramDetail() {
 
             {program.preview?.limited && program.syllabi && program.syllabi.length > 0 && (
               <PreviewGate
-                shown={program.syllabi.length}
-                total={program.syllabus_total ?? program.syllabi.length}
-                noun="semester syllabi"
-                title={
-                  (program.syllabus_total ?? 0) > program.syllabi.length
-                    ? `Login to see all ${program.syllabus_total} semester syllabi`
-                    : 'Login to download syllabus PDFs'
-                }
-                copy="Guests can preview the first semesters. Login or create a free account to download every syllabus PDF."
-                loginLabel="Login to show more"
+                title="Login to see all semester syllabi"
+                copy="Guests can open the first semesters only. Login to download every syllabus PDF."
               />
             )}
           </>
