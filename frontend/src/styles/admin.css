@@ -394,6 +394,104 @@
   color: var(--muted);
 }
 
+/* ---------- Dashboard ---------- */
+.dash-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.dash-header h1 {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  margin: 0 0 4px;
+}
+.dash-date {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+.dash-card {
+  background: var(--surface);
+  border: 1px solid #e6ebf3;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(7, 21, 39, 0.04);
+  padding: var(--space-5);
+}
+.dash-card__title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin: 0 0 var(--space-4);
+}
+.dash-pipeline {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #eef2f8;
+  margin-bottom: var(--space-4);
+}
+.dash-pipeline span { display: block; height: 100%; }
+.dash-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dash-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.85rem;
+  color: #33415c;
+}
+.dash-legend .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+.dash-legend .count { margin-left: auto; font-weight: 700; color: var(--color-ink); }
+.dash-actions { display: grid; gap: var(--space-2); }
+.dash-action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid #e6ebf3;
+  border-radius: 11px;
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+.dash-action:hover {
+  border-color: #c9d4e8;
+  background: #f8fafc;
+  text-decoration: none;
+  transform: translateX(2px);
+}
+.dash-action svg { color: var(--color-navy); flex: 0 0 auto; }
+.dash-action small { display: block; font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+.dash-activity { margin-top: 0; }
+.dash-activity .table-scroll { border-radius: 14px; }
+@media (max-width: 900px) {
+  .dash-grid { grid-template-columns: 1fr; }
+}
+
 /* ---------- Misc ---------- */
 .field-static {
   border: 1px dashed #cdd7e6;
