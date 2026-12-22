@@ -2005,3 +2005,10 @@
   background: var(--color-cream);
   color: var(--color-ink);
 }
+
+.google-btn-slot {
+  display: flex;
+  justify-content: center;
+  min-height: 48px;
+  width: 100%;
+}

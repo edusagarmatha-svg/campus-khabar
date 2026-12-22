@@ -90,9 +90,10 @@ export default function Signup() {
 
           <GoogleAuthButton
             label="Sign up with Google"
+            onError={setError}
             onUnavailable={() => {
               setError('');
-              setNotice('Google sign-up is coming soon. Use the form below for now.');
+              setNotice('Google sign-up is not available yet. Use the form below for now.');
             }}
           />
           <div className="auth-divider">

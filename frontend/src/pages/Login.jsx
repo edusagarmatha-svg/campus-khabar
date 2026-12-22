@@ -93,9 +93,10 @@ export default function Login() {
 
           <GoogleAuthButton
             label="Continue with Google"
+            onError={setError}
             onUnavailable={() => {
               setError('');
-              setNotice('Google login is coming soon. Use email and password for now.');
+              setNotice('Google login is not available yet. Use email and password for now.');
             }}
           />
           <div className="auth-divider">
