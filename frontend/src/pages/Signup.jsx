@@ -21,7 +21,6 @@ export default function Signup() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const from = resolveRedirect(location.state?.from);
@@ -33,7 +32,6 @@ export default function Signup() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
-    setNotice('');
     if (password.length < 8) {
       setError('Password must be at least 8 characters.');
       return;
@@ -88,14 +86,7 @@ export default function Signup() {
             </p>
           </div>
 
-          <GoogleAuthButton
-            label="Sign up with Google"
-            onError={setError}
-            onUnavailable={() => {
-              setError('');
-              setNotice('Google sign-up is not available yet. Use the form below for now.');
-            }}
-          />
+          <GoogleAuthButton label="Sign up with Google" />
           <div className="auth-divider">
             <span>or sign up with email</span>
           </div>
@@ -149,7 +140,6 @@ export default function Signup() {
           </label>
 
           {error && <p className="error-text auth-message">{error}</p>}
-          {notice && <p className="auth-notice auth-message">{notice}</p>}
 
           <button type="submit" className="auth-submit" disabled={submitting}>
             {submitting ? 'Creating account…' : 'Create account'}

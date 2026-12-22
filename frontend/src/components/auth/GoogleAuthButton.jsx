@@ -1,28 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
-import { apiFetch } from '../../api/client';
-import { useAuth } from '../../auth/AuthContext';
-
-let gisPromise = null;
-
-function loadGis() {
-  if (window.google?.accounts?.id) return Promise.resolve();
-  if (!gisPromise) {
-    gisPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.defer = true;
-      script.onload = () => resolve();
-      script.onerror = () => {
-        gisPromise = null;
-        reject(new Error('Failed to load Google sign-in'));
-      };
-      document.head.appendChild(script);
-    });
-  }
-  return gisPromise;
-}
-
 function GoogleIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -46,75 +21,13 @@ function GoogleIcon() {
   );
 }
 
-export default function GoogleAuthButton({
-  label = 'Continue with Google',
-  onUnavailable,
-  onError,
-}) {
-  const { googleLogin } = useAuth();
-  const containerRef = useRef(null);
-  const [state, setState] = useState('loading'); // loading | ready | unavailable
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function setup() {
-      try {
-        const res = await apiFetch('/auth/config');
-        const { googleClientId } = await res.json();
-        if (!googleClientId) {
-          if (!cancelled) setState('unavailable');
-          return;
-        }
-        await loadGis();
-        if (cancelled || !containerRef.current) return;
-
-        window.google.accounts.id.initialize({
-          client_id: googleClientId,
-          callback: async (response) => {
-            try {
-              await googleLogin(response.credential);
-            } catch (err) {
-              onError?.(err.message || 'Google sign-in failed');
-            }
-          },
-        });
-        containerRef.current.innerHTML = '';
-        window.google.accounts.id.renderButton(containerRef.current, {
-          theme: 'outline',
-          size: 'large',
-          shape: 'pill',
-          width: containerRef.current.clientWidth || 320,
-          text: 'continue_with',
-        });
-        if (!cancelled) setState('ready');
-      } catch {
-        if (!cancelled) setState('unavailable');
-      }
-    }
-
-    setup();
-    return () => {
-      cancelled = true;
-    };
-    // googleLogin/onError are stable enough for a mount-once setup
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  if (state === 'unavailable') {
-    return (
-      <button
-        type="button"
-        className="google-btn"
-        onClick={() => onUnavailable?.()}
-      >
-        <GoogleIcon />
-        <span>{label}</span>
-      </button>
-    );
-  }
-
+// Full-page redirect into the backend OAuth flow — the API 302s to Google
+// and back, ending with a session cookie and a reload of the SPA.
+export default function GoogleAuthButton({ label = 'Continue with Google' }) {
   return (
-    <div className="google-btn-slot" ref={containerRef} aria-hidden={state !== 'ready'} />
+    <a className="google-btn" href="/api/auth/google/start">
+      <GoogleIcon />
+      <span>{label}</span>
+    </a>
   );
 }

@@ -207,6 +207,34 @@ async function loginWithGoogle(credential) {
   return toPublicUser(user);
 }
 
+// OAuth redirect flow: exchange the authorization code Google returned for an
+// id_token, then run it through the same verification and find-or-create path
+// as the GIS credential flow.
+async function loginWithGoogleCode(code) {
+  const { clientId, clientSecret, redirectUri } = env.google;
+  if (!clientId || !clientSecret || !redirectUri) {
+    throw httpError(503, 'GOOGLE_NOT_CONFIGURED', 'Google sign-in is not set up yet');
+  }
+  if (typeof code !== 'string' || code.trim() === '') {
+    throw httpError(400, 'GOOGLE_CODE_REQUIRED', 'Google authorization code is required');
+  }
+
+  let idToken;
+  try {
+    const client = new OAuth2Client(clientId, clientSecret, redirectUri);
+    const { tokens } = await client.getToken(code.trim());
+    idToken = tokens && tokens.id_token;
+  } catch {
+    throw httpError(401, 'GOOGLE_CODE_INVALID', 'Google sign-in failed. Try again.');
+  }
+
+  if (typeof idToken !== 'string' || idToken === '') {
+    throw httpError(401, 'GOOGLE_CODE_INVALID', 'Google sign-in failed. Try again.');
+  }
+
+  return loginWithGoogle(idToken);
+}
+
 async function createSession(user) {
   if (!user || !user.id) {
     throw new Error('A user is required to create a session');
@@ -399,6 +427,7 @@ module.exports = {
   verifyCredentials,
   registerReader,
   loginWithGoogle,
+  loginWithGoogleCode,
   createSession,
   rotateRefreshToken,
   revokeSession,

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import PasswordInput from '../components/forms/PasswordInput';
 import GoogleAuthButton from '../components/auth/GoogleAuthButton';
@@ -29,13 +29,27 @@ export default function Login() {
   const { login, user, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useState(() =>
+    searchParams.get('google') === 'error'
+      ? 'Google sign-in failed or was cancelled — try again.'
+      : ''
+  );
   const [submitting, setSubmitting] = useState(false);
 
   const from = resolveRedirect(location.state?.from);
+
+  // Strip the one-shot google=error flag so it does not linger in the URL.
+  useEffect(() => {
+    if (searchParams.get('google')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('google');
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!loading && user) {
     return <Navigate to={destinationFor(user, from)} replace />;
@@ -44,7 +58,6 @@ export default function Login() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
-    setNotice('');
     setSubmitting(true);
     try {
       const logged = await login(email, password);
@@ -91,14 +104,7 @@ export default function Login() {
             </p>
           </div>
 
-          <GoogleAuthButton
-            label="Continue with Google"
-            onError={setError}
-            onUnavailable={() => {
-              setError('');
-              setNotice('Google login is not available yet. Use email and password for now.');
-            }}
-          />
+          <GoogleAuthButton label="Continue with Google" />
           <div className="auth-divider">
             <span>or continue with email</span>
           </div>
@@ -126,7 +132,6 @@ export default function Login() {
           </label>
 
           {error && <p className="error-text auth-message">{error}</p>}
-          {notice && <p className="auth-notice auth-message">{notice}</p>}
 
           <button type="submit" className="auth-submit" disabled={submitting}>
             {submitting ? 'Signing in…' : 'Sign in'}

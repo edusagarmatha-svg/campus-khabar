@@ -422,6 +422,24 @@ const rateLimitDisabled =
 // Optional Google sign-in. When empty the Google button is hidden and the
 // /auth/google endpoint refuses requests.
 const googleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+const googleClientSecret = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
+
+// OAuth redirect flow. The redirect URI must exactly match one registered in
+// Google Cloud Console; it defaults to <PUBLIC_SITE_URL>/api/auth/google/callback
+// so the API and the single-page app stay on one origin.
+const googleRedirectUri = (process.env.GOOGLE_REDIRECT_URI || '').trim()
+  || (publicSiteUrl ? `${publicSiteUrl}/api/auth/google/callback` : '');
+
+if (googleRedirectUri) {
+  try {
+    const parsed = new URL(googleRedirectUri);
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      errors.push('GOOGLE_REDIRECT_URI must use http or https');
+    }
+  } catch {
+    errors.push('GOOGLE_REDIRECT_URI must be a valid absolute URL');
+  }
+}
 
 if (errors.length > 0) {
   throw new Error(
@@ -464,6 +482,8 @@ module.exports = Object.freeze({
   }),
   google: Object.freeze({
     clientId: googleClientId,
+    clientSecret: googleClientSecret,
+    redirectUri: googleRedirectUri,
   }),
   storage: Object.freeze({
     root: storageRoot,

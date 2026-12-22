@@ -33,6 +33,8 @@ const googleSchema = z.object({
 });
 
 router.get('/config', authController.googleConfig);
+router.get('/google/start', authRateLimiter, authController.googleStart);
+router.get('/google/callback', authRateLimiter, authController.googleCallback);
 router.post('/login', loginRateLimiter, validateBody(loginSchema), authController.login);
 router.post('/register', authRateLimiter, validateOrigin, validateBody(registerSchema), authController.register);
 router.post('/google', authRateLimiter, validateOrigin, validateBody(googleSchema), authController.google);
