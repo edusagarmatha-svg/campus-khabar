@@ -2438,3 +2438,22 @@
     transform: none;
   }
 }
+
+.footer-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 14px 0 18px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.footer-contact a {
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+}
+
+.footer-contact a:hover {
+  color: #fff;
+  text-decoration: underline;
+}

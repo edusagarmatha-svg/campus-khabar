@@ -963,3 +963,46 @@
 .breadcrumb a:hover {
   text-decoration: underline;
 }
+
+/* Static pages (privacy, terms, about, contact) */
+.static-page {
+  max-width: var(--container-narrow);
+  margin: 0 auto;
+  padding: var(--space-10) var(--container-padding) var(--space-16);
+}
+
+.static-page .page-header {
+  margin-bottom: var(--space-8);
+}
+
+.static-page .prose-content {
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.static-page .prose-content h2,
+.static-page .prose-content h3 {
+  font-family: var(--font-serif);
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-3);
+}
+
+.static-page .prose-content p {
+  margin: 0 0 var(--space-4);
+}
+
+.static-page .prose-content ul,
+.static-page .prose-content ol {
+  padding-left: var(--space-6);
+  margin: 0 0 var(--space-4);
+}
+
+.static-page .prose-content a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.static-page .prose-content img {
+  border-radius: var(--radius-md);
+  margin: var(--space-4) 0;
+}

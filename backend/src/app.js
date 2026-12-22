@@ -17,6 +17,8 @@ const mediaRoutes = require('./routes/mediaRoutes');
 const userRoutes = require('./routes/userRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const seoRoutes = require('./routes/seoRoutes');
+const pageRoutes = require('./routes/pageRoutes');
+const settingsRoutes = require('./routes/settingsRoutes');
 
 const app = express();
 
@@ -108,6 +110,8 @@ app.use('/api/post-revisions', postRevisionRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/admin/dashboard', dashboardRoutes);
+app.use('/api/pages', pageRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // Public SEO files are served from the API so they can be generated from the
 // live database. A reverse proxy should expose these at the site root.

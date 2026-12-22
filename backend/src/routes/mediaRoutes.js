@@ -2,7 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const { z } = require('zod');
 
-const { validateQuery } = require('../middleware/validate');
+const { validateBody, validateQuery } = require('../middleware/validate');
 const { authenticate, authorize } = require('../middleware/authenticate');
 const mediaController = require('../controllers/mediaController');
 const storageService = require('../services/storageService');
@@ -23,6 +23,12 @@ const listQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).optional(),
   media_type: mediaTypeSchema.optional(),
   uploaded_by: z.coerce.number().int().positive().optional(),
+  q: z.string().trim().max(200).optional(),
+});
+
+const updateSchema = z.object({
+  file_name: z.string().trim().max(255).nullable().optional(),
+  alt_text: z.string().trim().max(255).nullable().optional(),
 });
 
 // The outer cap is the largest per-type limit; the storage layer then enforces
@@ -101,6 +107,7 @@ router.use(authenticate, authorize('admin', 'editor'));
 router.get('/', validateQuery(listQuerySchema), mediaController.list);
 router.get('/:id', mediaController.getById);
 router.post('/', receiveUpload, validateUploadFields, mediaController.upload);
+router.patch('/:id', validateBody(updateSchema), mediaController.update);
 router.delete('/:id', mediaController.remove);
 
 module.exports = router;

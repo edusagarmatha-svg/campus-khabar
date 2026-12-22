@@ -8,6 +8,7 @@ import {
   approvePost,
   requestChanges,
 } from '../api/posts';
+import { listCategories } from '../api/categories';
 import StatusBadge from '../components/staff/StatusBadge';
 
 const STATUS_OPTIONS = [
@@ -17,6 +18,20 @@ const STATUS_OPTIONS = [
   { value: 'changes_requested', label: 'Changes requested' },
   { value: 'published', label: 'Published' },
   { value: 'unpublished', label: 'Unpublished' },
+];
+
+const TYPE_OPTIONS = [
+  { value: '', label: 'All types' },
+  { value: 'news', label: 'News' },
+  { value: 'article', label: 'Article' },
+  { value: 'notice', label: 'Notice' },
+  { value: 'announcement', label: 'Announcement' },
+];
+
+const FEATURED_OPTIONS = [
+  { value: '', label: 'Featured: all' },
+  { value: 'true', label: 'Featured only' },
+  { value: 'false', label: 'Not featured' },
 ];
 
 const EDITABLE_STATUSES = ['draft', 'changes_requested'];
@@ -32,19 +47,30 @@ export default function PostsList() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [status, setStatus] = useState(searchParams.get('status') || '');
+  const [postType, setPostType] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const [featured, setFeatured] = useState('');
+  const [categories, setCategories] = useState([]);
   const [q, setQ] = useState('');
+  const [qInput, setQInput] = useState('');
   const [busyId, setBusyId] = useState(null);
   const [feedbackFor, setFeedbackFor] = useState(null);
   const [feedback, setFeedback] = useState('');
 
-  const load = useCallback(async (page = 1, nextStatus = status) => {
+  const filters = { status, postType, categoryId, featured, q };
+
+  const load = useCallback(async (page = 1, next = filters) => {
     setLoading(true);
     setError('');
     try {
       const res = await listManagedPosts({
         page,
         limit: 20,
-        status: nextStatus || undefined,
+        status: next.status || undefined,
+        post_type: next.postType || undefined,
+        category: next.categoryId || undefined,
+        featured: next.featured || undefined,
+        q: next.q || undefined,
       });
       setItems(res.data || []);
       setPagination(res.pagination || {});
@@ -53,32 +79,31 @@ export default function PostsList() {
     } finally {
       setLoading(false);
     }
-  }, [status]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, postType, categoryId, featured, q]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await listManagedPosts({
-          page: 1,
-          limit: 20,
-          status: status || undefined,
-        });
-        if (cancelled) return;
-        setItems(res.data || []);
-        setPagination(res.pagination || {});
-      } catch (e) {
-        if (!cancelled) setError(e.message);
-      } finally {
-        if (!cancelled) setLoading(false);
+        const cats = await listCategories({ all: isAdmin });
+        if (!cancelled) setCategories(cats || []);
+      } catch {
+        if (!cancelled) setCategories([]);
       }
     })();
     return () => { cancelled = true; };
-  }, [status]);
+  }, [isAdmin]);
 
-  const visibleItems = q
-    ? items.filter((p) => p.title.toLowerCase().includes(q.toLowerCase()))
-    : items;
+  useEffect(() => {
+    const timer = setTimeout(() => setQ(qInput.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [qInput]);
+
+  useEffect(() => {
+    load(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, postType, categoryId, featured, q]);
 
   function handleStatusChange(value) {
     setStatus(value);
@@ -93,7 +118,7 @@ export default function PostsList() {
     try {
       await deletePost(id);
       setNotice('Post deleted.');
-      await load(pagination.page || 1, status);
+      await load(pagination.page || 1);
     } catch (e) {
       setError(e.message);
     }
@@ -106,7 +131,7 @@ export default function PostsList() {
     try {
       await submitReview(item.id);
       setNotice(`“${item.title}” submitted for review.`);
-      await load(pagination.page || 1, status);
+      await load(pagination.page || 1);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -121,7 +146,7 @@ export default function PostsList() {
     try {
       await approvePost(item.id);
       setNotice(`“${item.title}” published.`);
-      await load(pagination.page || 1, status);
+      await load(pagination.page || 1);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -144,7 +169,7 @@ export default function PostsList() {
       setNotice(`Changes requested for “${feedbackFor.title}”.`);
       setFeedbackFor(null);
       setFeedback('');
-      await load(pagination.page || 1, status);
+      await load(pagination.page || 1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -176,8 +201,33 @@ export default function PostsList() {
           </select>
         </label>
         <label className="field field--inline">
+          <span>Type</span>
+          <select value={postType} onChange={(e) => setPostType(e.target.value)}>
+            {TYPE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field field--inline">
+          <span>Category</span>
+          <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+            <option value="">All categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field field--inline">
+          <span>Featured</span>
+          <select value={featured} onChange={(e) => setFeatured(e.target.value)}>
+            {FEATURED_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field field--inline">
           <span>Search</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by title" />
+          <input value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="Search titles" />
         </label>
       </div>
 
@@ -186,9 +236,9 @@ export default function PostsList() {
 
       {loading ? (
         <div className="page-center">Loading…</div>
-      ) : visibleItems.length === 0 ? (
+      ) : items.length === 0 ? (
         <div className="empty-state">
-          <p>{status || q ? 'No posts match this filter.' : 'No posts yet.'}</p>
+          <p>{status || postType || categoryId || featured || q ? 'No posts match this filter.' : 'No posts yet.'}</p>
           <Link to="/admin/posts/new" className="button button--secondary">Create the first post</Link>
         </div>
       ) : (
@@ -204,7 +254,7 @@ export default function PostsList() {
               </tr>
             </thead>
             <tbody>
-              {visibleItems.map((p) => {
+              {items.map((p) => {
                 const isOwner = Number(p.author_id) === Number(user?.id);
                 const canManage = isAdmin || isOwner;
                 const canEdit = canManage && (isAdmin || EDITABLE_STATUSES.includes(p.status) || p.status === 'published');
@@ -212,7 +262,16 @@ export default function PostsList() {
                 return (
                   <tr key={p.id}>
                     <td>
-                      <div className="cell-title">{p.title}</div>
+                      <div className="cell-title">
+                        {p.title}
+                        {p.is_featured && <span className="badge badge--featured">Featured</span>}
+                        {p.published_at && new Date(p.published_at) > new Date() && (
+                          <span className="badge badge--scheduled">Scheduled</span>
+                        )}
+                        {p.expires_at && new Date(p.expires_at) <= new Date() && p.status === 'published' && (
+                          <span className="badge badge--muted">Expired</span>
+                        )}
+                      </div>
                       {p.status === 'changes_requested' && p.review_feedback && (
                         <div className="cell-feedback">Feedback: {p.review_feedback}</div>
                       )}
@@ -307,13 +366,13 @@ export default function PostsList() {
 
       <div className="pagination">
         {pagination.page > 1 && (
-          <button type="button" className="button button--secondary button--small" onClick={() => load(pagination.page - 1, status)}>
+          <button type="button" className="button button--secondary button--small" onClick={() => load(pagination.page - 1)}>
             Prev
           </button>
         )}
         <span>Page {pagination.page || 1}</span>
         {pagination.page < Math.ceil((pagination.total || 0) / (pagination.limit || 20)) && (
-          <button type="button" className="button button--secondary button--small" onClick={() => load(pagination.page + 1, status)}>
+          <button type="button" className="button button--secondary button--small" onClick={() => load(pagination.page + 1)}>
             Next
           </button>
         )}

@@ -23,4 +23,9 @@ async function update(req, res) {
   res.status(200).json({ data: user });
 }
 
-module.exports = { list, getById, create, update };
+async function remove(req, res) {
+  await userService.deleteUser(req.params.id, req.user);
+  res.status(204).send();
+}
+
+module.exports = { list, getById, create, update, remove };

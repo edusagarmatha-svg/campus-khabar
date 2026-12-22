@@ -50,6 +50,12 @@ async function listMedia(user, filters = {}, pagination = {}) {
   let query = db('media');
 
   if (filters.media_type) query = query.where({ media_type: filters.media_type });
+  if (filters.q) {
+    const term = `%${String(filters.q).trim()}%`;
+    query = query.where((qb) => {
+      qb.where('file_name', 'like', term).orWhere('alt_text', 'like', term);
+    });
+  }
 
   // Editors only see their own uploads unless admin.
   if (user.role !== 'admin') {
@@ -172,12 +178,38 @@ async function deleteMedia(user, id) {
   await db('media').where({ id: media.id }).delete();
 }
 
+async function updateMedia(user, id, input = {}) {
+  const media = await getMediaById(id);
+
+  if (!canManageMedia(user, media)) {
+    throw httpError(403, 'FORBIDDEN', 'Insufficient permissions');
+  }
+
+  const updates = {};
+  if (input.alt_text !== undefined) {
+    const alt = input.alt_text === null ? '' : String(input.alt_text).trim();
+    updates.alt_text = alt === '' ? null : alt.slice(0, 255);
+  }
+  if (input.file_name !== undefined) {
+    const name = input.file_name === null ? '' : String(input.file_name).trim();
+    updates.file_name = name === '' ? null : name.slice(0, 255);
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return media;
+  }
+
+  await db('media').where({ id: media.id }).update(updates);
+  return getMediaById(media.id);
+}
+
 module.exports = {
   toPublicMedia,
   getMediaById,
   listMedia,
   storeUploadedMedia,
   getMediaReferences,
+  updateMedia,
   deleteMedia,
   canManageMedia,
 };

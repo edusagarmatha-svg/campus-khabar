@@ -82,6 +82,8 @@ const managedQuerySchema = z.object({
   post_type: postTypeSchema.optional(),
   category: z.coerce.number().int().positive().optional(),
   author: z.coerce.number().int().positive().optional(),
+  featured: z.enum(['true', 'false']).optional(),
+  q: z.string().trim().max(200).optional(),
   include_deleted: z.enum(['true', 'false']).optional(),
 });
 

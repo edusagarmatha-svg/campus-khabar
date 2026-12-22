@@ -8,6 +8,7 @@ const userController = require('../controllers/userController');
 const router = express.Router();
 
 const roleSchema = z.enum(['admin', 'editor']);
+const filterRoleSchema = z.enum(['admin', 'editor', 'reader']);
 
 const createUserSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -28,7 +29,7 @@ const updateUserSchema = z.object({
 const listQuerySchema = z.object({
   page: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().positive().max(100).optional(),
-  role: roleSchema.optional(),
+  role: filterRoleSchema.optional(),
   is_active: z.coerce.boolean().optional(),
   q: z.string().trim().max(200).optional(),
 });
@@ -39,5 +40,6 @@ router.get('/', validateQuery(listQuerySchema), userController.list);
 router.get('/:id', userController.getById);
 router.post('/', validateBody(createUserSchema), userController.create);
 router.patch('/:id', validateBody(updateUserSchema), userController.update);
+router.delete('/:id', userController.remove);
 
 module.exports = router;

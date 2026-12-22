@@ -29,3 +29,7 @@ export async function updateUser(id, payload) {
   });
   return data.data;
 }
+
+export async function deleteUser(id) {
+  await apiJson(`/users/${id}`, { method: 'DELETE' });
+}

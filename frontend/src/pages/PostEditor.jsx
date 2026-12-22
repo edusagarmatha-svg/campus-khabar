@@ -35,6 +35,14 @@ const NEPAL_DISTRICTS = [
 ];
 const OPEN_REVISION_STATUSES = ['pending_review', 'changes_requested'];
 
+function toDateTimeLocal(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 const ADMIN_STATUS_OPTIONS = [
   { value: 'draft', label: 'Draft' },
   { value: 'pending_review', label: 'Pending review' },
@@ -63,6 +71,9 @@ export default function PostEditor() {
   const [district, setDistrict] = useState('');
   const [place, setPlace] = useState('');
   const [status, setStatus] = useState('draft');
+  const [isFeatured, setIsFeatured] = useState(false);
+  const [publishedAt, setPublishedAt] = useState('');
+  const [expiresAt, setExpiresAt] = useState('');
   const [content, setContent] = useState(EMPTY_DOC);
   const [coverMediaId, setCoverMediaId] = useState('');
   const [loading, setLoading] = useState(isEdit);
@@ -126,6 +137,9 @@ export default function PostEditor() {
         setCoverMediaId(source.cover_media_id ? String(source.cover_media_id) : '');
         setAttachments(Array.isArray(source.attachments) ? source.attachments : []);
         setStatus(loadedPost.status || 'draft');
+        setIsFeatured(Boolean(loadedPost.is_featured));
+        setPublishedAt(toDateTimeLocal(loadedPost.published_at));
+        setExpiresAt(toDateTimeLocal(loadedPost.expires_at));
       } catch (e) {
         setError(e.message);
       } finally {
@@ -152,7 +166,14 @@ export default function PostEditor() {
       media,
     };
     if (slug) payload.slug = slug;
-    if (isAdmin && !revisionMode) payload.status = status;
+    if (isAdmin && !revisionMode) {
+      payload.status = status;
+      payload.is_featured = isFeatured;
+      // Only send published_at when a date was picked — a blank field keeps
+      // the existing value rather than clearing the publish timestamp.
+      if (publishedAt) payload.published_at = new Date(publishedAt).toISOString();
+      payload.expires_at = expiresAt ? new Date(expiresAt).toISOString() : null;
+    }
     return payload;
   }
 
@@ -339,6 +360,38 @@ export default function PostEditor() {
             </label>
           )}
         </div>
+
+        {isAdmin && !revisionMode && (
+          <div className="form-row">
+            <label className="field field--checkbox">
+              <input
+                type="checkbox"
+                checked={isFeatured}
+                onChange={(e) => setIsFeatured(e.target.checked)}
+                disabled={locked}
+              />
+              <span>Feature on homepage hero</span>
+            </label>
+            <label>
+              Publish at
+              <input
+                type="datetime-local"
+                value={publishedAt}
+                onChange={(e) => setPublishedAt(e.target.value)}
+                disabled={locked}
+              />
+            </label>
+            <label>
+              Expires at
+              <input
+                type="datetime-local"
+                value={expiresAt}
+                onChange={(e) => setExpiresAt(e.target.value)}
+                disabled={locked}
+              />
+            </label>
+          </div>
+        )}
 
         <div className="form-row">
           <label>

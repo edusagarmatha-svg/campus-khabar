@@ -34,9 +34,14 @@ async function upload(req, res) {
   res.status(201).json({ data: media });
 }
 
+async function update(req, res) {
+  const media = await mediaService.updateMedia(req.user, req.params.id, req.body || {});
+  res.status(200).json({ data: media });
+}
+
 async function remove(req, res) {
   await mediaService.deleteMedia(req.user, req.params.id);
   res.status(204).send();
 }
 
-module.exports = { list, getById, upload, remove };
+module.exports = { list, getById, upload, update, remove };

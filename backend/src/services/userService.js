@@ -7,6 +7,9 @@ const BCRYPT_COST = 12;
 const MIN_PASSWORD_LENGTH = 12;
 const MAX_PASSWORD_BYTES = 72;
 const VALID_ROLES = ['admin', 'editor'];
+// Roles that can be filtered on. 'reader' accounts are public signups and are
+// managed (deactivated/deleted) but never assigned through the staff form.
+const FILTERABLE_ROLES = ['admin', 'editor', 'reader'];
 
 function normalizeEmail(email) {
   return String(email).trim().toLowerCase();
@@ -52,7 +55,7 @@ async function listUsers(filters = {}, pagination = {}) {
 
   let query = db('users');
 
-  if (filters.role && VALID_ROLES.includes(filters.role)) {
+  if (filters.role && FILTERABLE_ROLES.includes(filters.role)) {
     query = query.where({ role: filters.role });
   }
   if (filters.is_active !== undefined) {
@@ -190,10 +193,40 @@ async function updateUser(id, currentUser, input) {
   return getUser(row.id);
 }
 
+async function deleteUser(id, currentUser) {
+  const row = await getUserRow(id);
+
+  if (Number(currentUser.id) === Number(row.id)) {
+    throw httpError(400, 'SELF_DELETION', 'You cannot delete your own account');
+  }
+  if (row.role === 'admin' && row.is_active) {
+    const otherActiveAdmins = await countActiveAdmins(row.id);
+    if (otherActiveAdmins === 0) {
+      throw httpError(409, 'LAST_ADMIN', 'Cannot delete the last active admin');
+    }
+  }
+
+  try {
+    // posts.author_id is ON DELETE RESTRICT, so an account that has authored
+    // content cannot be removed — deactivate it instead.
+    await db('users').where({ id: row.id }).delete();
+  } catch (error) {
+    if (error && (error.code === 'ER_ROW_IS_REFERENCED_2' || error.errno === 1451)) {
+      throw httpError(
+        409,
+        'USER_IN_USE',
+        'This account has authored content and cannot be deleted. Deactivate it instead.',
+      );
+    }
+    throw error;
+  }
+}
+
 module.exports = {
   listUsers,
   getUser,
   createUser,
   updateUser,
+  deleteUser,
   toPublicUser,
 };

@@ -14,6 +14,14 @@ export async function getMedia(id) {
   return data.data;
 }
 
+export async function updateMedia(id, payload) {
+  const data = await apiJson(`/media/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  return data.data;
+}
+
 export async function deleteMedia(id) {
   await apiJson(`/media/${id}`, { method: 'DELETE' });
 }

@@ -602,6 +602,13 @@ async function listManagedPosts(user, filters = {}, pagination = {}) {
 
   if (filters.status) query = query.where({ status: filters.status });
   if (filters.post_type) query = query.where({ post_type: filters.post_type });
+  if (filters.featured !== undefined) {
+    query = query.where({ is_featured: filters.featured === true || filters.featured === 'true' });
+  }
+  if (filters.q) {
+    const term = `%${String(filters.q).trim()}%`;
+    query = query.where('posts.title', 'like', term);
+  }
   if (filters.category) {
     const cat = Number(filters.category);
     if (Number.isInteger(cat) && cat > 0) query = query.where({ category_id: cat });

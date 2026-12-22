@@ -22,6 +22,10 @@ import Article from './pages/public/Article';
 import Search from './pages/public/Search';
 import ProgramsPage from './pages/public/Programs';
 import ProgramDetailPage from './pages/public/ProgramDetail';
+import Page from './pages/public/Page';
+import Pages from './pages/Pages';
+import PageEditor from './pages/PageEditor';
+import Settings from './pages/Settings';
 
 export default function App() {
   return (
@@ -36,6 +40,7 @@ export default function App() {
             <Route path="/search" element={<Search />} />
             <Route path="/programs" element={<ProgramsPage />} />
             <Route path="/programs/:slug" element={<ProgramDetailPage />} />
+            <Route path="/pages/:slug" element={<Page />} />
           </Route>
 
           {/* Auth */}
@@ -72,6 +77,38 @@ export default function App() {
               element={
                 <RequireRole roles={['admin']}>
                   <Staff />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="pages"
+              element={
+                <RequireRole roles={['admin']}>
+                  <Pages />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="pages/new"
+              element={
+                <RequireRole roles={['admin']}>
+                  <PageEditor />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="pages/:id/edit"
+              element={
+                <RequireRole roles={['admin']}>
+                  <PageEditor />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="settings"
+              element={
+                <RequireRole roles={['admin']}>
+                  <Settings />
                 </RequireRole>
               }
             />

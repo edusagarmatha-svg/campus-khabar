@@ -2,6 +2,8 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { listCategories } from "../../api/categories";
 import { listPublicPosts } from "../../api/posts";
+import { listPublicPages } from "../../api/pages";
+import { getPublicSettings } from "../../api/settings";
 import { useAuth } from "../../auth/AuthContext";
 import StructuredData from "./StructuredData";
 import { SITE_NAME, SITE_URL } from "../../config/site";
@@ -79,6 +81,8 @@ function CalendarIcon() {
 export default function PublicLayout() {
   const [categories, setCategories] = useState([]);
   const [tickerPost, setTickerPost] = useState(null);
+  const [footerPages, setFooterPages] = useState([]);
+  const [settings, setSettings] = useState({});
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -109,6 +113,22 @@ export default function PublicLayout() {
         if (active) setTickerPost((res?.data || [])[0] || null);
       } catch {
         if (active) setTickerPost(null);
+      }
+    })();
+    (async () => {
+      try {
+        const pages = await listPublicPages({ footer: 'true' });
+        if (active) setFooterPages(Array.isArray(pages) ? pages : []);
+      } catch {
+        if (active) setFooterPages([]);
+      }
+    })();
+    (async () => {
+      try {
+        const s = await getPublicSettings();
+        if (active) setSettings(s || {});
+      } catch {
+        if (active) setSettings({});
       }
     })();
     return () => {
@@ -143,6 +163,11 @@ export default function PublicLayout() {
       document.removeEventListener('click', onDocClick);
     };
   }, [menuOpen]);
+
+  const siteName = settings.site_name || SITE_NAME;
+  const footerText =
+    settings.footer_text ||
+    'Academic news, updates and information from the campus — stories, notices and announcements in one place.';
 
   const isActive = (path) =>
     path === '/'
@@ -211,10 +236,10 @@ export default function PublicLayout() {
         }}
       >
         <div className="container site-header-inner">
-          <Link to="/" className="site-logo" aria-label={`${SITE_NAME} home`}>
+          <Link to="/" className="site-logo" aria-label={`${siteName} home`}>
             <img
               src="/campus-khabar-logo.webp"
-              alt={SITE_NAME}
+              alt={siteName}
               width="1507"
               height="347"
             />
@@ -286,15 +311,21 @@ export default function PublicLayout() {
               <img
                 className="footer-logo"
                 src="/campus-khabar-logo.webp"
-                alt={SITE_NAME}
+                alt={siteName}
                 width="1507"
                 height="347"
                 loading="lazy"
               />
-              <p>
-                Academic news, updates and information from the campus — stories,
-                notices and announcements in one place.
-              </p>
+              <p>{footerText}</p>
+              {(settings.contact_email || settings.contact_phone || settings.contact_address) && (
+                <div className="footer-contact">
+                  {settings.contact_email && (
+                    <a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a>
+                  )}
+                  {settings.contact_phone && <span>{settings.contact_phone}</span>}
+                  {settings.contact_address && <span>{settings.contact_address}</span>}
+                </div>
+              )}
               <Link to="/search" className="footer-search">
                 Search the archive <span aria-hidden="true">→</span>
               </Link>
@@ -315,6 +346,11 @@ export default function PublicLayout() {
               <Link to="/">Home</Link>
               <Link to="/search">Search</Link>
               <Link to="/programs">Programs &amp; Syllabi</Link>
+              {footerPages.map((p) => (
+                <Link key={p.id} to={`/pages/${p.slug}`}>
+                  {p.title}
+                </Link>
+              ))}
               {user ? (
                 <>
                   {isStaff && <Link to="/admin">Admin console</Link>}
@@ -330,7 +366,7 @@ export default function PublicLayout() {
 
           <div className="footer-bottom">
             <span>
-              © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
+              © {new Date().getFullYear()} {siteName}. All rights reserved.
             </span>
             <span>Made for the campus community.</span>
           </div>
