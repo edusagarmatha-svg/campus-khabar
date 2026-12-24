@@ -87,9 +87,16 @@ export default function PostEditor() {
   const [attachments, setAttachments] = useState([]);
 
   // Categories scoped to the selected post type, plus unscoped (null) ones.
+  // System categories (the per-type section placeholders) are hidden, except
+  // the one already assigned to the post being edited.
   const filteredCategories = useMemo(
-    () => categories.filter((c) => !c.post_type || c.post_type === postType),
-    [categories, postType],
+    () =>
+      categories.filter(
+        (c) =>
+          (!c.post_type || c.post_type === postType) &&
+          (!c.is_system || String(c.id) === String(categoryId)),
+      ),
+    [categories, postType, categoryId],
   );
   // When arriving from a typed "New post" button, lock the type to that tab.
   const typeLocked = !isEdit && Boolean(typeParam);

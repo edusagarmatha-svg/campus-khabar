@@ -101,7 +101,7 @@ export default function PublicLayout() {
         setCategories(
           Array.isArray(cats)
             ? cats
-                .filter((c) => c.is_active !== false && !SECTION_CATEGORY_SLUGS.has(c.slug))
+                .filter((c) => c.is_active !== false && !c.is_system && !SECTION_CATEGORY_SLUGS.has(c.slug))
                 .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
             : [],
         );

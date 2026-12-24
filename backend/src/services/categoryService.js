@@ -88,7 +88,7 @@ async function ensureUniqueCategorySlug(baseSlug, excludeId = null) {
 
 function toPublicCategory(row) {
   if (!row) return null;
-  return { ...row, is_active: Boolean(row.is_active) };
+  return { ...row, is_active: Boolean(row.is_active), is_system: Boolean(row.is_system) };
 }
 
 async function listCategories({ activeOnly = false, postType = null } = {}) {
@@ -193,7 +193,10 @@ async function updateCategory(id, input) {
 }
 
 async function deleteCategory(id) {
-  await getCategoryById(id);
+  const existing = await getCategoryById(id);
+  if (existing.is_system) {
+    throw httpError(409, 'CATEGORY_SYSTEM', 'System categories cannot be deleted');
+  }
 
   try {
     const deleted = await db('categories').where({ id }).delete();

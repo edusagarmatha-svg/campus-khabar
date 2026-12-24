@@ -102,7 +102,7 @@ export default function Categories() {
     }
   }
 
-  const filteredItems = items.filter((c) => !typeTab || c.post_type === typeTab);
+  const filteredItems = items.filter((c) => !c.is_system && (!typeTab || c.post_type === typeTab));
 
   async function handleToggle(item) {
     try {
