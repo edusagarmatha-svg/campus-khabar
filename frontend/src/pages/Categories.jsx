@@ -11,6 +11,14 @@ const POST_TYPE_OPTIONS = [
   { value: 'announcement', label: 'Announcement' },
 ];
 
+const TYPE_TABS = [
+  { value: '', label: 'All' },
+  { value: 'news', label: 'News' },
+  { value: 'article', label: 'Articles' },
+  { value: 'notice', label: 'Notices' },
+  { value: 'announcement', label: 'Announcements' },
+];
+
 function formFromCategory(c) {
   return {
     name: c.name || '',
@@ -33,6 +41,7 @@ export default function Categories() {
   const [formError, setFormError] = useState('');
   const [formSaving, setFormSaving] = useState(false);
   const [newPostType, setNewPostType] = useState('');
+  const [typeTab, setTypeTab] = useState('');
 
   async function load() {
     setLoading(true);
@@ -54,6 +63,8 @@ export default function Categories() {
     setSaving(true);
     setError('');
     try {
+      // Default the create form's post type to the active tab.
+      if (!newPostType && typeTab) setNewPostType(typeTab);
       await createCategory({ name: name.trim(), post_type: newPostType || null });
       setName('');
       setNewPostType('');
@@ -91,6 +102,8 @@ export default function Categories() {
     }
   }
 
+  const filteredItems = items.filter((c) => !typeTab || c.post_type === typeTab);
+
   async function handleToggle(item) {
     try {
       await updateCategory(item.id, { is_active: !item.is_active });
@@ -125,6 +138,22 @@ export default function Categories() {
         </div>
       </div>
 
+
+      <div className="toolbar">
+        {TYPE_TABS.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            className={`button button--small ${typeTab === t.value ? '' : 'button--secondary'}`}
+            onClick={() => {
+              setTypeTab(t.value);
+              if (t.value) setNewPostType(t.value);
+            }}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
       {error && <p className="error-text">{error}</p>}
 
       {isAdmin && (
@@ -141,9 +170,9 @@ export default function Categories() {
         </form>
       )}
 
-      {items.length === 0 ? (
+      {filteredItems.length === 0 ? (
         <div className="empty-state">
-          <p>No categories yet.</p>
+          <p>{typeTab ? 'No categories for this post type yet.' : 'No categories yet.'}</p>
           {isAdmin && (
             <span className="text-muted">Create one above to get started.</span>
           )}
@@ -162,15 +191,15 @@ export default function Categories() {
               </tr>
             </thead>
             <tbody>
-              {items.map((c) => (
+              {filteredItems.map((c) => (
                 <tr key={c.id}>
                   <td className="cell-title">
                     {c.name}
                     {c.description && <div className="cell-feedback">{c.description}</div>}
                   </td>
                   <td>{c.slug}</td>
-                  <td>{c.sort_order ?? 0}</td>
                   <td>{c.post_type ? c.post_type.charAt(0).toUpperCase() + c.post_type.slice(1) : 'All'}</td>
+                  <td>{c.sort_order ?? 0}</td>
                   <td>
                     <span className={`badge ${c.is_active ? 'badge--success' : 'badge--muted'}`}>
                       {c.is_active ? 'Active' : 'Inactive'}

@@ -84,7 +84,11 @@ export default function MediaPicker({ onSelect, mediaType = 'image' }) {
   return (
     <div className="media-picker">
       <p className="text-muted" style={{ margin: '0 0 var(--space-2)', fontSize: '0.85rem' }}>
-        Recommended image size: {RECOMMENDED_WIDTH}×{RECOMMENDED_HEIGHT}px (16:9). Minimum {MIN_WIDTH}×{MIN_HEIGHT}px. Preferred formats: WebP, JPEG.
+        {mediaType === 'image'
+          ? `Recommended image size: ${RECOMMENDED_WIDTH}×${RECOMMENDED_HEIGHT}px (16:9). Minimum ${MIN_WIDTH}×${MIN_HEIGHT}px. Preferred formats: WebP, JPEG.`
+          : mediaType === 'video'
+            ? 'Recommended video: MP4 or WebM, up to 100MB.'
+            : 'Documents: PDF only, up to 10MB.'}
       </p>
       <div className="toolbar">
         <label className="button">
@@ -92,7 +96,7 @@ export default function MediaPicker({ onSelect, mediaType = 'image' }) {
           <input
             type="file"
             hidden
-            accept={mediaType === 'image' ? 'image/*' : mediaType === 'video' ? 'video/*' : undefined}
+            accept={mediaType === 'image' ? 'image/*' : mediaType === 'video' ? 'video/*' : mediaType === 'document' ? 'application/pdf' : undefined}
             onChange={handleFileChange}
             disabled={uploading}
           />
@@ -102,8 +106,15 @@ export default function MediaPicker({ onSelect, mediaType = 'image' }) {
         <div className="media-preview" style={{ margin: 'var(--space-3) 0', padding: 'var(--space-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', background: 'var(--bg)' }}>
           {mediaType === 'image' ? (
             <img src={previewUrl} alt="Preview" style={{ maxWidth: '100%', maxHeight: 240, objectFit: 'contain', display: 'block', margin: '0 auto' }} />
-          ) : (
+          ) : mediaType === 'video' ? (
             <video src={previewUrl} controls style={{ maxWidth: '100%', maxHeight: 240, display: 'block', margin: '0 auto' }} />
+          ) : (
+            <div style={{ textAlign: 'center', padding: 'var(--space-4)' }}>
+              <strong>{pendingFile.name}</strong>
+              <p className="text-muted" style={{ margin: 'var(--space-1) 0 0', fontSize: '0.85rem' }}>
+                {(pendingFile.size / 1024 / 1024).toFixed(1)} MB · PDF
+              </p>
+            </div>
           )}
           {dimensions && (
             <p style={{ margin: 'var(--space-2) 0 0', fontSize: '0.85rem', color: 'var(--muted)' }}>
@@ -135,7 +146,10 @@ export default function MediaPicker({ onSelect, mediaType = 'image' }) {
                 <video src={m.file_url} muted preload="metadata" playsInline />
               </div>
             ) : (
-              <span>{m.file_name}</span>
+              <div className="media-card__media media-card__media--file">
+                <span className="media-file-icon">PDF</span>
+                <span className="media-file-name">{m.file_name}</span>
+              </div>
             )}
           </button>
         ))}

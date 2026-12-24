@@ -55,6 +55,7 @@ export default function PostEditor() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const revisionParam = searchParams.get('revision');
+  const typeParam = searchParams.get('type');
   const navigate = useNavigate();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
@@ -66,7 +67,7 @@ export default function PostEditor() {
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [excerpt, setExcerpt] = useState('');
-  const [postType, setPostType] = useState('news');
+  const [postType, setPostType] = useState(typeParam || 'news');
   const [categoryId, setCategoryId] = useState('');
   const [district, setDistrict] = useState('');
   const [place, setPlace] = useState('');
@@ -90,6 +91,8 @@ export default function PostEditor() {
     () => categories.filter((c) => !c.post_type || c.post_type === postType),
     [categories, postType],
   );
+  // When arriving from a typed "New post" button, lock the type to that tab.
+  const typeLocked = !isEdit && Boolean(typeParam);
   const editorRef = useRef(null);
 
   const isOwner = post ? Number(post.author_id) === Number(user?.id) : true;
@@ -129,7 +132,7 @@ export default function PostEditor() {
           const revisions = await listRevisions(id);
           activeRevision = (revisions || []).find((r) => OPEN_REVISION_STATUSES.includes(r.status)) || null;
         }
-        setRevision(activeRevision);
+        setPostType(source.post_type || typeParam || 'news');
 
         const source = activeRevision || loadedPost;
         setTitle(source.title || '');
@@ -314,164 +317,172 @@ export default function PostEditor() {
       {error && <p className="error-text">{error}</p>}
       {notice && <p className="success-text">{notice}</p>}
 
-      <form onSubmit={handleSave} className="editor-form">
-        <label>
-          Title
-          <input value={title} onChange={(e) => setTitle(e.target.value)} required disabled={locked} />
-        </label>
-        <label>
-          Slug (optional)
-          <input value={slug} onChange={(e) => setSlug(e.target.value)} disabled={locked} />
-        </label>
-        <label>
-          Excerpt
-          <textarea value={excerpt} onChange={(e) => setExcerpt(e.target.value)} disabled={locked} />
-        </label>
-        <div className="form-row">
+      <form onSubmit={handleSave} className="editor-form editor-form--sections">
+        <section className="editor-section">
+          <h2 className="editor-section__title">Post details</h2>
           <label>
-            Type
-            <select
-              value={postType}
-              onChange={(e) => {
-                const next = e.target.value;
-                setPostType(next);
-                // Clear category if it no longer matches the new type.
-                const current = categories.find((c) => String(c.id) === categoryId);
-                if (current && current.post_type && current.post_type !== next) {
-                  setCategoryId('');
-                }
-              }}
-              disabled={locked}
-            >
-              <option value="news">News</option>
-              <option value="article">Article</option>
-              <option value="notice">Notice</option>
-              <option value="announcement">Announcement</option>
-            </select>
+            Title
+            <input value={title} onChange={(e) => setTitle(e.target.value)} required disabled={locked} />
           </label>
           <label>
-            Category
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required disabled={locked}>
-              <option value="">Select category</option>
-              {filteredCategories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
+            Slug (optional)
+            <input value={slug} onChange={(e) => setSlug(e.target.value)} disabled={locked} />
           </label>
-          {isAdmin && !revisionMode ? (
+          <label>
+            Excerpt
+            <textarea value={excerpt} onChange={(e) => setExcerpt(e.target.value)} disabled={locked} />
+          </label>
+          <div className="form-row">
             <label>
-              Status
-              <select value={status} onChange={(e) => setStatus(e.target.value)} disabled={locked}>
-                {ADMIN_STATUS_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
+              Type
+              <select
+                value={postType}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setPostType(next);
+                  const current = categories.find((c) => String(c.id) === categoryId);
+                  if (current && current.post_type && current.post_type !== next) {
+                    setCategoryId('');
+                  }
+                }}
+                disabled={locked || typeLocked}
+              >
+                <option value="news">News</option>
+                <option value="article">Article</option>
+                <option value="notice">Notice</option>
+                <option value="announcement">Announcement</option>
+              </select>
+            </label>
+            <label>
+              Category
+              <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required disabled={locked}>
+                <option value="">Select category</option>
+                {filteredCategories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
             </label>
-          ) : (
-            <label>
-              Publishing
-              <div className="field-static">
-                {revisionMode
-                  ? 'Changes need admin approval'
-                  : 'Submitting sends this post to an admin for approval'}
-              </div>
-            </label>
-          )}
-        </div>
-
-        {isAdmin && !revisionMode && (
+            {isAdmin && !revisionMode ? (
+              <label>
+                Status
+                <select value={status} onChange={(e) => setStatus(e.target.value)} disabled={locked}>
+                  {ADMIN_STATUS_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <label>
+                Publishing
+                <div className="field-static">
+                  {revisionMode
+                    ? 'Changes need admin approval'
+                    : 'Submitting sends this post to an admin for approval'}
+                </div>
+              </label>
+            )}
+          </div>
           <div className="form-row">
-            <label className="field field--checkbox">
+            <label>
+              District
               <input
-                type="checkbox"
-                checked={isFeatured}
-                onChange={(e) => setIsFeatured(e.target.checked)}
+                value={district}
+                onChange={(e) => setDistrict(e.target.value)}
+                placeholder="e.g. Kathmandu"
+                list="nepal-districts"
+                maxLength={100}
                 disabled={locked}
               />
-              <span>Feature on homepage hero</span>
+              <datalist id="nepal-districts">
+                {NEPAL_DISTRICTS.map((d) => (
+                  <option key={d} value={d} />
+                ))}
+              </datalist>
             </label>
             <label>
-              Publish at
+              Place / college
               <input
-                type="datetime-local"
-                value={publishedAt}
-                onChange={(e) => setPublishedAt(e.target.value)}
-                disabled={locked}
-              />
-            </label>
-            <label>
-              Expires at
-              <input
-                type="datetime-local"
-                value={expiresAt}
-                onChange={(e) => setExpiresAt(e.target.value)}
+                value={place}
+                onChange={(e) => setPlace(e.target.value)}
+                placeholder="e.g. Nepal Commerce Campus"
+                maxLength={150}
                 disabled={locked}
               />
             </label>
           </div>
-        )}
+          {isAdmin && !revisionMode && (
+            <div className="form-row">
+              <label className="field field--checkbox">
+                <input
+                  type="checkbox"
+                  checked={isFeatured}
+                  onChange={(e) => setIsFeatured(e.target.checked)}
+                  disabled={locked}
+                />
+                <span>Feature on homepage hero</span>
+              </label>
+              <label>
+                Publish at
+                <input
+                  type="datetime-local"
+                  value={publishedAt}
+                  onChange={(e) => setPublishedAt(e.target.value)}
+                  disabled={locked}
+                />
+              </label>
+              <label>
+                Expires at
+                <input
+                  type="datetime-local"
+                  value={expiresAt}
+                  onChange={(e) => setExpiresAt(e.target.value)}
+                  disabled={locked}
+                />
+              </label>
+            </div>
+          )}
+        </section>
 
-        <div className="form-row">
+        <section className="editor-section">
+          <h2 className="editor-section__title">Content</h2>
+          <TipTapEditor ref={editorRef} content={content} onChange={setContent} editable={!locked} />
+          <div className="form-row">
+            <button type="button" className="button button--secondary" disabled={locked} onClick={() => { setPickerMode('inline'); setPickerMediaType('image'); setShowPicker(true); }}>
+              Insert image
+            </button>
+            <button type="button" className="button button--secondary" disabled={locked} onClick={() => { setPickerMode('inline'); setPickerMediaType('video'); setShowPicker(true); }}>
+              Insert video
+            </button>
+          </div>
+        </section>
+
+        <section className="editor-section">
+          <h2 className="editor-section__title">Media</h2>
           <label>
-            District
+            Cover media ID (optional)
             <input
-              value={district}
-              onChange={(e) => setDistrict(e.target.value)}
-              placeholder="e.g. Kathmandu"
-              list="nepal-districts"
-              maxLength={100}
+              value={coverMediaId}
+              onChange={(e) => setCoverMediaId(e.target.value)}
+              placeholder="Select via picker"
               disabled={locked}
             />
-            <datalist id="nepal-districts">
-              {NEPAL_DISTRICTS.map((d) => (
-                <option key={d} value={d} />
-              ))}
-            </datalist>
           </label>
-          <label>
-            Place / college
-            <input
-              value={place}
-              onChange={(e) => setPlace(e.target.value)}
-              placeholder="e.g. Nepal Commerce Campus"
-              maxLength={150}
-              disabled={locked}
-            />
-          </label>
-        </div>
-
-        <label>
-          Cover media ID (optional)
-          <input
-            value={coverMediaId}
-            onChange={(e) => setCoverMediaId(e.target.value)}
-            placeholder="Select via picker"
-            disabled={locked}
-          />
-        </label>
-        <button type="button" className="button button--secondary" disabled={locked} onClick={() => { setPickerMode('cover'); setPickerMediaType('image'); setShowPicker(true); }}>
-          Select cover media
-        </button>
-
-        <TipTapEditor ref={editorRef} content={content} onChange={setContent} editable={!locked} />
-
-        <div className="form-row">
-          <button type="button" className="button button--secondary" disabled={locked} onClick={() => { setPickerMode('inline'); setPickerMediaType('image'); setShowPicker(true); }}>
-            Insert image
+          <button type="button" className="button button--secondary" disabled={locked} onClick={() => { setPickerMode('cover'); setPickerMediaType('image'); setShowPicker(true); }}>
+            Select cover media
           </button>
-          <button type="button" className="button button--secondary" disabled={locked} onClick={() => { setPickerMode('inline'); setPickerMediaType('video'); setShowPicker(true); }}>
-            Insert video
-          </button>
-        </div>
+        </section>
 
-        <section className="attachments-editor">
-          <h3>Attachments</h3>
+        <section className="editor-section">
+          <h2 className="editor-section__title">Attachments</h2>
           <div className="form-row">
             <button type="button" className="button button--secondary" disabled={locked} onClick={() => { setPickerMode('attachment'); setPickerMediaType('image'); setShowPicker(true); }}>
-              Add image attachment
+              Add image
             </button>
             <button type="button" className="button button--secondary" disabled={locked} onClick={() => { setPickerMode('attachment'); setPickerMediaType('video'); setShowPicker(true); }}>
-              Add video attachment
+              Add video
+            </button>
+            <button type="button" className="button button--secondary" disabled={locked} onClick={() => { setPickerMode('attachment'); setPickerMediaType('document'); setShowPicker(true); }}>
+              Add file (PDF)
             </button>
           </div>
           {attachments.length === 0 ? (
@@ -483,6 +494,10 @@ export default function PostEditor() {
                   {m.media_type === 'video' ? (
                     <div className="attachment-thumb">
                       <video src={m.file_url} muted preload="metadata" playsInline />
+                    </div>
+                  ) : m.media_type === 'document' ? (
+                    <div className="attachment-thumb attachment-thumb--file">
+                      <span className="attachment-file-icon">PDF</span>
                     </div>
                   ) : (
                     <div className="attachment-thumb">
@@ -501,6 +516,35 @@ export default function PostEditor() {
           )}
         </section>
 
+        <section className="editor-section">
+          <h2 className="editor-section__title">Actions</h2>
+          <div className="form-actions">
+            {!locked && (
+              <button type="submit" className="button" disabled={saving}>
+                {saving
+                  ? 'Saving…'
+                  : revisionMode
+                    ? 'Submit proposed changes'
+                    : 'Save'}
+              </button>
+            )}
+            {!locked && !revisionMode && (isAdmin || isOwner) &&
+              ['draft', 'changes_requested'].includes(post?.status || 'draft') && (
+                <button type="button" className="button button--secondary" disabled={saving} onClick={handleSubmitForReview}>
+                  Submit for review
+                </button>
+              )}
+            {isAdmin && revision && revision.status === 'pending_review' && (
+              <button type="button" className="button" disabled={saving} onClick={handleAdminApproveRevision}>
+                Save and approve changes
+              </button>
+            )}
+            <button type="button" className="button button--text" onClick={() => navigate('/admin/posts')}>
+              Cancel
+            </button>
+          </div>
+        </section>
+
         {showPicker && (
           <div className="modal">
             <div className="modal-card">
@@ -515,32 +559,6 @@ export default function PostEditor() {
             </div>
           </div>
         )}
-
-        <div className="form-actions">
-          {!locked && (
-            <button type="submit" className="button" disabled={saving}>
-              {saving
-                ? 'Saving…'
-                : revisionMode
-                  ? 'Submit proposed changes'
-                  : 'Save'}
-            </button>
-          )}
-          {!locked && !revisionMode && (isAdmin || isOwner) &&
-            ['draft', 'changes_requested'].includes(post?.status || 'draft') && (
-              <button type="button" className="button button--secondary" disabled={saving} onClick={handleSubmitForReview}>
-                Submit for review
-              </button>
-            )}
-          {isAdmin && revision && revision.status === 'pending_review' && (
-            <button type="button" className="button" disabled={saving} onClick={handleAdminApproveRevision}>
-              Save and approve changes
-            </button>
-          )}
-          <button type="button" className="button button--text" onClick={() => navigate('/admin/posts')}>
-            Cancel
-          </button>
-        </div>
       </form>
     </section>
   );

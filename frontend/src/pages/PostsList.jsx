@@ -20,12 +20,12 @@ const STATUS_OPTIONS = [
   { value: 'unpublished', label: 'Unpublished' },
 ];
 
-const TYPE_OPTIONS = [
-  { value: '', label: 'All types' },
+const TYPE_TABS = [
+  { value: '', label: 'All' },
   { value: 'news', label: 'News' },
-  { value: 'article', label: 'Article' },
-  { value: 'notice', label: 'Notice' },
-  { value: 'announcement', label: 'Announcement' },
+  { value: 'article', label: 'Articles' },
+  { value: 'notice', label: 'Notices' },
+  { value: 'announcement', label: 'Announcements' },
 ];
 
 const FEATURED_OPTIONS = [
@@ -47,7 +47,7 @@ export default function PostsList() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [status, setStatus] = useState(searchParams.get('status') || '');
-  const [postType, setPostType] = useState('');
+  const [postType, setPostType] = useState(searchParams.get('type') || '');
   const [categoryId, setCategoryId] = useState('');
   const [featured, setFeatured] = useState('');
   const [categories, setCategories] = useState([]);
@@ -104,6 +104,13 @@ export default function PostsList() {
     load(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, postType, categoryId, featured, q]);
+
+  function handleTypeTab(value) {
+    setPostType(value);
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set('type', value); else next.delete('type');
+    setSearchParams(next);
+  }
 
   function handleStatusChange(value) {
     setStatus(value);
@@ -188,7 +195,22 @@ export default function PostsList() {
               : 'Draft, submit for review, and revise your returned posts.'}
           </p>
         </div>
-        <Link to="/admin/posts/new" className="button">New post</Link>
+        <Link to={postType ? `/admin/posts/new?type=${postType}` : '/admin/posts/new'} className="button">
+          New {postType ? TYPE_TABS.find((t) => t.value === postType)?.label.replace(/s$/, '') : 'post'}
+        </Link>
+      </div>
+
+      <div className="toolbar">
+        {TYPE_TABS.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            className={`button button--small ${postType === t.value ? '' : 'button--secondary'}`}
+            onClick={() => handleTypeTab(t.value)}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
       <div className="toolbar">
@@ -196,14 +218,6 @@ export default function PostsList() {
           <span>Status</span>
           <select value={status} onChange={(e) => handleStatusChange(e.target.value)}>
             {STATUS_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
-        </label>
-        <label className="field field--inline">
-          <span>Type</span>
-          <select value={postType} onChange={(e) => setPostType(e.target.value)}>
-            {TYPE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
           </select>
