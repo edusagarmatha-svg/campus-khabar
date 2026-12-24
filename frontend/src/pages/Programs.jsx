@@ -32,6 +32,12 @@ const STATUSES = [
   { value: 'phased_out', label: 'Phase Out' },
 ];
 
+const STATUS_TABS = [
+  { value: '', label: 'All' },
+  { value: 'active', label: 'Active' },
+  { value: 'phased_out', label: 'Phased Out' },
+];
+
 function toPayload(form) {
   const payload = {
     name: form.name.trim(),
@@ -80,6 +86,7 @@ export default function Programs() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [statusTab, setStatusTab] = useState('');
 
   async function load() {
     setLoading(true);
@@ -137,6 +144,8 @@ export default function Programs() {
     }
   }
 
+
+  const filteredItems = items.filter((p) => !statusTab || (p.status || 'active') === statusTab);
   if (loading) return <div className="page-center">Loading…</div>;
 
   return (
@@ -155,12 +164,25 @@ export default function Programs() {
         )}
       </div>
 
+      <div className="toolbar">
+        {STATUS_TABS.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            className={`button button--small ${statusTab === t.value ? '' : 'button--secondary'}`}
+            onClick={() => setStatusTab(t.value)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
       {error && <p className="error-text">{error}</p>}
 
-      {items.length === 0 ? (
+      {filteredItems.length === 0 ? (
         <div className="empty-state">
-          <p>No programs yet.</p>
-          {isAdmin && <span className="text-muted">Add one to get started.</span>}
+          <p>{statusTab ? 'No programs with this status.' : 'No programs yet.'}</p>
+          {isAdmin && !statusTab && <span className="text-muted">Add one to get started.</span>}
         </div>
       ) : (
         <div className="table-scroll">
@@ -179,7 +201,7 @@ export default function Programs() {
               </tr>
             </thead>
             <tbody>
-              {items.map((p) => (
+              {filteredItems.map((p) => (
                 <tr key={p.id}>
                   <td className="cell-title">{p.name}</td>
                   <td>{p.faculty || '—'}</td>
