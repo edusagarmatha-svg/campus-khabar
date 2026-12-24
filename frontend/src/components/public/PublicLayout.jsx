@@ -32,6 +32,8 @@ const ORGANIZATION_SCHEMA = [
   },
 ];
 
+const SECTION_CATEGORY_SLUGS = new Set(['news', 'articles', 'notices', 'announcements']);
+
 function todayLabel() {
   try {
     return new Date().toLocaleDateString('en-US', {
@@ -99,7 +101,7 @@ export default function PublicLayout() {
         setCategories(
           Array.isArray(cats)
             ? cats
-                .filter((c) => c.is_active !== false)
+                .filter((c) => c.is_active !== false && !SECTION_CATEGORY_SLUGS.has(c.slug))
                 .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
             : [],
         );
