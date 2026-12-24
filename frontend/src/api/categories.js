@@ -1,7 +1,10 @@
 import { apiJson } from './client';
 
-export async function listCategories({ all = false } = {}) {
-  const qs = all ? '?all=true' : '';
+export async function listCategories({ all = false, postType = null } = {}) {
+  const params = new URLSearchParams();
+  if (all) params.set('all', 'true');
+  if (postType) params.set('post_type', postType);
+  const qs = params.toString() ? `?${params.toString()}` : '';
   const data = await apiJson(`/categories${qs}`);
   return data.data || [];
 }

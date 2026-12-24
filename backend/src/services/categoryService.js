@@ -4,6 +4,7 @@ const { slugify, isValidSlug } = require('../utils/slug');
 
 const CATEGORY_NAME_MAX = 120;
 const CATEGORY_SLUG_MAX = 160;
+const CATEGORY_POST_TYPES = new Set(['news', 'article', 'notice', 'announcement']);
 
 function normalizeCategoryInput(input = {}) {
   const out = {};
@@ -48,6 +49,18 @@ function normalizeCategoryInput(input = {}) {
     out.sort_order = sortOrder;
   }
 
+  if (input.post_type !== undefined) {
+    if (input.post_type === null || input.post_type === '') {
+      out.post_type = null;
+    } else {
+      const pt = String(input.post_type).trim();
+      if (!CATEGORY_POST_TYPES.has(pt)) {
+        throw httpError(400, 'INVALID_CATEGORY_POST_TYPE', 'post_type must be one of: news, article, notice, announcement');
+      }
+      out.post_type = pt;
+    }
+  }
+
   return out;
 }
 
@@ -78,10 +91,16 @@ function toPublicCategory(row) {
   return { ...row, is_active: Boolean(row.is_active) };
 }
 
-async function listCategories({ activeOnly = false } = {}) {
+async function listCategories({ activeOnly = false, postType = null } = {}) {
   let query = db('categories');
   if (activeOnly) {
     query = query.where({ is_active: true });
+  }
+  if (postType) {
+    // Categories scoped to a specific post type, plus unscoped (null) ones.
+    query = query.where(function () {
+      this.whereNull('post_type').orWhere('post_type', postType);
+    });
   }
   const rows = await query.orderBy('sort_order', 'asc').orderBy('name', 'asc');
   return rows.map(toPublicCategory);
@@ -121,6 +140,7 @@ async function createCategory(input) {
     description: normalized.description === undefined ? null : normalized.description,
     is_active: normalized.is_active === undefined ? true : normalized.is_active,
     sort_order: normalized.sort_order === undefined ? 0 : normalized.sort_order,
+    post_type: normalized.post_type === undefined ? null : normalized.post_type,
   };
 
   try {
@@ -143,6 +163,7 @@ async function updateCategory(id, input) {
   if (normalized.description !== undefined) updates.description = normalized.description;
   if (normalized.is_active !== undefined) updates.is_active = normalized.is_active;
   if (normalized.sort_order !== undefined) updates.sort_order = normalized.sort_order;
+  if (normalized.post_type !== undefined) updates.post_type = normalized.post_type;
 
   // Slug handling: explicit wins; otherwise regenerate only if name changed.
   if (normalized.slug !== undefined) {

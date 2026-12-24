@@ -3,7 +3,8 @@ const categoryService = require('../services/categoryService');
 async function list(req, res) {
   const isAdmin = req.user && req.user.role === 'admin';
   const activeOnly = !(isAdmin && req.query.all === 'true');
-  const categories = await categoryService.listCategories({ activeOnly });
+  const postType = req.query.post_type || null;
+  const categories = await categoryService.listCategories({ activeOnly, postType });
   res.status(200).json({ data: categories });
 }
 

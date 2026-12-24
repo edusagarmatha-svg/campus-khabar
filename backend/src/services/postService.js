@@ -35,6 +35,18 @@ const EDITOR_EDITABLE_STATUSES = ['draft', 'changes_requested'];
 const SUBMITTABLE_POST_STATUSES = ['draft', 'changes_requested'];
 const OPEN_REVISION_STATUSES = ['pending_review', 'changes_requested'];
 
+async function assertCategoryMatchesPostType(categoryId, postType) {
+  const category = await categoryService.getCategoryById(categoryId);
+  if (category.post_type && category.post_type !== postType) {
+    throw httpError(
+      400,
+      'CATEGORY_POST_TYPE_MISMATCH',
+      `Category "${category.name}" is scoped to ${category.post_type} posts`,
+    );
+  }
+  return category;
+}
+
 function normaliseContent(content) {
   if (typeof content === 'string') {
     try {
@@ -663,8 +675,8 @@ async function createPost(user, input) {
     );
   }
 
-  // category exists
-  await categoryService.getCategoryById(normalized.category_id);
+  // category exists and is scoped to this post type (or unscoped)
+  await assertCategoryMatchesPostType(normalized.category_id, normalized.post_type);
 
   if (normalized.cover_media_id) {
     await validateMediaExists(normalized.cover_media_id, 'image');
@@ -782,7 +794,8 @@ async function updatePost(user, id, input) {
   }
 
   if (normalized.category_id !== undefined) {
-    await categoryService.getCategoryById(normalized.category_id);
+    const effectiveType = normalized.post_type || existing.post_type;
+    await assertCategoryMatchesPostType(normalized.category_id, effectiveType);
   }
   if (normalized.cover_media_id !== undefined && normalized.cover_media_id !== null) {
     await validateMediaExists(normalized.cover_media_id, 'image');
@@ -1251,9 +1264,7 @@ async function createRevision(user, postId, input = {}) {
     );
   }
 
-  const normalized = revisionPayloadFromPost(post, input || {});
-
-  await categoryService.getCategoryById(normalized.category_id);
+  await assertCategoryMatchesPostType(normalized.category_id, normalized.post_type);
 
   const contentMediaIds = collectMediaIds(normalized.content);
   let mediaLinks = normalized.media;
@@ -1359,9 +1370,9 @@ async function updateRevision(user, revisionId, input = {}) {
   const normalized = normalizePostInput(input || {}, { partial: true });
 
   if (normalized.category_id !== undefined) {
-    await categoryService.getCategoryById(normalized.category_id);
+    const effectiveType = normalized.post_type || revision.post_type;
+    await assertCategoryMatchesPostType(normalized.category_id, effectiveType);
   }
-
   let mediaLinks = normalized.media;
   if (mediaLinks !== undefined) {
     for (const link of mediaLinks) {

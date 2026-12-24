@@ -13,6 +13,7 @@ const categorySchema = z.object({
   description: z.string().trim().max(500).nullable().optional(),
   is_active: z.boolean().optional(),
   sort_order: z.number().int().optional(),
+  post_type: z.enum(['news', 'article', 'notice', 'announcement']).nullable().optional(),
 });
 
 const categoryUpdateSchema = categorySchema.partial();

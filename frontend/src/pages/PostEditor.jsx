@@ -84,6 +84,12 @@ export default function PostEditor() {
   const [pickerMode, setPickerMode] = useState('inline'); // inline | cover | attachment
   const [pickerMediaType, setPickerMediaType] = useState('image'); // image | video
   const [attachments, setAttachments] = useState([]);
+
+  // Categories scoped to the selected post type, plus unscoped (null) ones.
+  const filteredCategories = useMemo(
+    () => categories.filter((c) => !c.post_type || c.post_type === postType),
+    [categories, postType],
+  );
   const editorRef = useRef(null);
 
   const isOwner = post ? Number(post.author_id) === Number(user?.id) : true;
@@ -324,7 +330,19 @@ export default function PostEditor() {
         <div className="form-row">
           <label>
             Type
-            <select value={postType} onChange={(e) => setPostType(e.target.value)} disabled={locked}>
+            <select
+              value={postType}
+              onChange={(e) => {
+                const next = e.target.value;
+                setPostType(next);
+                // Clear category if it no longer matches the new type.
+                const current = categories.find((c) => String(c.id) === categoryId);
+                if (current && current.post_type && current.post_type !== next) {
+                  setCategoryId('');
+                }
+              }}
+              disabled={locked}
+            >
               <option value="news">News</option>
               <option value="article">Article</option>
               <option value="notice">Notice</option>
@@ -335,7 +353,7 @@ export default function PostEditor() {
             Category
             <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required disabled={locked}>
               <option value="">Select category</option>
-              {categories.map((c) => (
+              {filteredCategories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>

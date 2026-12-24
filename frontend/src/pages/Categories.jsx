@@ -2,13 +2,21 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { listCategories, createCategory, updateCategory, deleteCategory } from '../api/categories';
 
-const EMPTY_FORM = { name: '', description: '', sort_order: '0' };
+const EMPTY_FORM = { name: '', description: '', sort_order: '0', post_type: '' };
+const POST_TYPE_OPTIONS = [
+  { value: '', label: 'All post types' },
+  { value: 'news', label: 'News' },
+  { value: 'article', label: 'Article' },
+  { value: 'notice', label: 'Notice' },
+  { value: 'announcement', label: 'Announcement' },
+];
 
 function formFromCategory(c) {
   return {
     name: c.name || '',
     description: c.description || '',
     sort_order: c.sort_order ?? 0,
+    post_type: c.post_type || '',
   };
 }
 
@@ -24,6 +32,7 @@ export default function Categories() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState('');
   const [formSaving, setFormSaving] = useState(false);
+  const [newPostType, setNewPostType] = useState('');
 
   async function load() {
     setLoading(true);
@@ -45,8 +54,9 @@ export default function Categories() {
     setSaving(true);
     setError('');
     try {
-      await createCategory({ name: name.trim() });
+      await createCategory({ name: name.trim(), post_type: newPostType || null });
       setName('');
+      setNewPostType('');
       await load();
     } catch (e) {
       setError(e.message);
@@ -70,6 +80,7 @@ export default function Categories() {
         name: form.name.trim(),
         description: form.description.trim() || null,
         sort_order: Number(form.sort_order) || 0,
+        post_type: form.post_type || null,
       });
       setEditing(null);
       await load();
@@ -119,6 +130,11 @@ export default function Categories() {
       {isAdmin && (
         <form onSubmit={handleCreate} className="inline-form">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New category name" />
+          <select value={newPostType} onChange={(e) => setNewPostType(e.target.value)}>
+            {POST_TYPE_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
           <button type="submit" className="button" disabled={saving}>
             {saving ? 'Adding…' : 'Add category'}
           </button>
@@ -139,6 +155,7 @@ export default function Categories() {
               <tr>
                 <th>Name</th>
                 <th>Slug</th>
+                <th>Post type</th>
                 <th>Sort</th>
                 <th>Active</th>
                 {isAdmin && <th>Actions</th>}
@@ -153,6 +170,7 @@ export default function Categories() {
                   </td>
                   <td>{c.slug}</td>
                   <td>{c.sort_order ?? 0}</td>
+                  <td>{c.post_type ? c.post_type.charAt(0).toUpperCase() + c.post_type.slice(1) : 'All'}</td>
                   <td>
                     <span className={`badge ${c.is_active ? 'badge--success' : 'badge--muted'}`}>
                       {c.is_active ? 'Active' : 'Inactive'}
@@ -227,6 +245,20 @@ export default function Categories() {
                 />
                 <span className="text-muted" style={{ fontSize: '0.8rem' }}>
                   Lower numbers appear first in the site navigation.
+                </span>
+              </label>
+              <label>
+                Post type
+                <select
+                  value={form.post_type}
+                  onChange={(e) => setForm({ ...form, post_type: e.target.value })}
+                >
+                  {POST_TYPE_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+                <span className="text-muted" style={{ fontSize: '0.8rem' }}>
+                  Limit this category to one post type, or leave as all types.
                 </span>
               </label>
               {formError && <p className="error-text">{formError}</p>}
