@@ -32,7 +32,13 @@ const ORGANIZATION_SCHEMA = [
   },
 ];
 
-const SECTION_CATEGORY_SLUGS = new Set(['news', 'articles', 'notices', 'announcements']);
+const SECTION_LINKS = [
+  { slug: 'news', name: 'News' },
+  { slug: 'articles', name: 'Articles' },
+  { slug: 'notices', name: 'Notices' },
+  { slug: 'announcements', name: 'Announcements' },
+];
+const SECTION_CATEGORY_SLUGS = new Set(SECTION_LINKS.map((s) => s.slug));
 
 function todayLabel() {
   try {
@@ -255,6 +261,16 @@ export default function PublicLayout() {
             <Link to="/" className={isActive('/') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
               Home
             </Link>
+            {SECTION_LINKS.map((s) => (
+              <Link
+                key={s.slug}
+                to={`/category/${s.slug}`}
+                className={isActive(`/category/${s.slug}`) ? 'active' : ''}
+                onClick={() => setMenuOpen(false)}
+              >
+                {s.name}
+              </Link>
+            ))}
             {categories.slice(0, 6).map((c) => (
               <Link
                 key={c.id}
@@ -335,6 +351,11 @@ export default function PublicLayout() {
 
             <div className="footer-col">
               <h3>Explore</h3>
+              {SECTION_LINKS.map((s) => (
+                <Link key={s.slug} to={`/category/${s.slug}`}>
+                  {s.name}
+                </Link>
+              ))}
               {categories.map((c) => (
                 <Link key={c.id} to={`/category/${c.slug}`}>
                   {c.name}
