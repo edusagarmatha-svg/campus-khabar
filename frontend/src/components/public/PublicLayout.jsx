@@ -271,16 +271,6 @@ export default function PublicLayout() {
                 {s.name}
               </Link>
             ))}
-            {categories.slice(0, 6).map((c) => (
-              <Link
-                key={c.id}
-                to={`/category/${c.slug}`}
-                className={isActive(`/category/${c.slug}`) ? 'active' : ''}
-                onClick={() => setMenuOpen(false)}
-              >
-                {c.name}
-              </Link>
-            ))}
             <Link to="/programs" className={isActive('/programs') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
               Programs
             </Link>
