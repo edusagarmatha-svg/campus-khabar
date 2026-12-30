@@ -139,8 +139,6 @@ export default function PostEditor() {
           const revisions = await listRevisions(id);
           activeRevision = (revisions || []).find((r) => OPEN_REVISION_STATUSES.includes(r.status)) || null;
         }
-        setPostType(source.post_type || typeParam || 'news');
-
         const source = activeRevision || loadedPost;
         setTitle(source.title || '');
         setSlug(activeRevision ? activeRevision.slug || '' : loadedPost.slug || '');
