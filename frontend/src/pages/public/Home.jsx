@@ -355,16 +355,12 @@ export default function Home() {
                     data-reveal
                     style={{ '--reveal-delay': `${i * 70}ms` }}
                   >
-                    <span className="home-cat-media">
-                      <img
-                        className="home-cat-img"
-                        src={CATEGORY_COVERS[cat.slug] || FALLBACK_COVER}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                      />
+                    <span className="home-cat-top">
                       <span className="home-cat-index" aria-hidden="true">
                         {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="home-cat-go" aria-hidden="true">
+                        <ArrowRight />
                       </span>
                     </span>
                     <span className="home-cat-body">
@@ -373,9 +369,6 @@ export default function Home() {
                       <span className="home-cat-foot">
                         <span className="home-cat-count">
                           {count} {count === 1 ? 'story' : 'stories'}
-                        </span>
-                        <span className="home-cat-go" aria-hidden="true">
-                          <ArrowRight />
                         </span>
                       </span>
                     </span>
