@@ -15,6 +15,16 @@ export function AuthProvider({ children }) {
   const bootstrap = useCallback(async () => {
     setLoading(true);
     try {
+      // Cold load has no access token yet: refresh via the session cookie
+      // first so logged-in users don't emit a guaranteed 401 on /auth/me.
+      if (!getAccessToken()) {
+        const refreshed = await refreshAccessToken();
+        if (!refreshed) {
+          setAccessToken(null);
+          setUser(null);
+          return;
+        }
+      }
       let res = await apiFetch('/auth/me');
       if (res.status === 401) {
         const refreshed = await refreshAccessToken();

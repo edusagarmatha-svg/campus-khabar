@@ -51,7 +51,7 @@ const MediaVideo = Node.create({
 const TipTapEditor = forwardRef(function TipTapEditor({ content, onChange, editable = true }, ref) {
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ link: false }),
       MediaImage,
       MediaVideo,
       Link.configure({ openOnClick: false }),
